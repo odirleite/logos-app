@@ -57,7 +57,8 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
   useEffect(() => {
     if (!open) return;
     setStatus(entry?.status ?? 'concluido');
-    setServiceType(entry?.serviceType ?? 'interno');
+    // Status "Serviço Externo" implica tipo Externo (equipamento fora para conserto).
+    setServiceType(entry?.status === 'servico_externo' ? 'externo' : (entry?.serviceType ?? 'interno'));
     setExternalPlace(entry?.externalPlace ?? '');
     setOsNumber(entry?.osNumber ?? '');
     setSector(entry?.sector ?? '');
@@ -70,7 +71,8 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
   }, [open, entry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isEdit = entry !== null;
-  const isExternal = serviceType === 'externo';
+  const isExternalServiceStatus = status === 'servico_externo';
+  const isExternal = serviceType === 'externo' || isExternalServiceStatus;
 
   const sectorOptions = useMemo(() => topOptions(entries, 'sector'), [entries]);
   const equipmentOptions = useMemo(() => topOptions(entries, 'equipment'), [entries]);
@@ -94,7 +96,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
       onSave({
         osNumber: osNumber.trim(),
         status,
-        serviceType,
+        serviceType: isExternal ? 'externo' : serviceType,
         externalPlace: isExternal ? externalPlace.trim() : '',
         date,
         time,
@@ -176,6 +178,22 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 🛏️ Para equipamentos em leito de isolamento ou setor indisponível — ficam na seção de monitoramento, sem sumir da sua lista.
               </p>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setStatus('servico_externo');
+                setServiceType('externo');
+              }}
+              className={`${segBtn(status === 'servico_externo', 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')} w-full`}
+            >
+              🚑 Serviço Externo
+            </button>
+            {status === 'servico_externo' && (
+              <p className="text-[11px] font-semibold text-[#475569] animate-card-in">
+                🚑 Equipamento fora para serviço externo — informe a empresa/local abaixo. A OS fica como
+                <b> Serviço Externo</b> (não concluída) até o equipamento voltar.
+              </p>
+            )}
           </div>
 
           {/* 2. Tipo de serviço: Interno x Externo */}
@@ -184,8 +202,10 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
+                disabled={isExternalServiceStatus}
+                title={isExternalServiceStatus ? 'Status Serviço Externo exige tipo Externo' : undefined}
                 onClick={() => setServiceType('interno')}
-                className={segBtn(!isExternal, 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')}
+                className={`${segBtn(!isExternal, 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')} ${isExternalServiceStatus ? 'opacity-40 cursor-not-allowed' : ''}`}
               >
                 🏥 Interno
               </button>

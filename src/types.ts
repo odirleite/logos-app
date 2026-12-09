@@ -1,4 +1,4 @@
-export type EntryStatus = 'concluido' | 'aguardando_peca' | 'aguardando_disponibilidade';
+export type EntryStatus = 'concluido' | 'aguardando_peca' | 'aguardando_disponibilidade' | 'servico_externo';
 
 /** Interno = dentro da própria unidade · Externo = serviço fora (outro hospital/empresa/cliente). */
 export type ServiceType = 'interno' | 'externo';
@@ -28,6 +28,7 @@ export const STATUS_LABEL: Record<EntryStatus, string> = {
   concluido: 'Concluído',
   aguardando_peca: 'Aguardando Peça',
   aguardando_disponibilidade: 'Ag. Disponibilidade Setor',
+  servico_externo: 'Serviço Externo',
 };
 
 export const SERVICE_TYPE_LABEL: Record<ServiceType, string> = {

@@ -194,7 +194,13 @@ export default function App() {
           const seen = new Set<string>();
           for (const r of raw as Record<string, unknown>[]) {
             if (!r || typeof r.id !== 'string' || seen.has(r.id)) continue;
-            if (r.status !== 'concluido' && r.status !== 'aguardando_peca') continue;
+            if (
+              r.status !== 'concluido' &&
+              r.status !== 'aguardando_peca' &&
+              r.status !== 'aguardando_disponibilidade' &&
+              r.status !== 'servico_externo'
+            )
+              continue;
             if (typeof r.date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(r.date)) continue;
             if (typeof r.time !== 'string' || !/^\d{2}:\d{2}$/.test(r.time)) continue;
             seen.add(r.id);

@@ -36,7 +36,7 @@ function weekdayShort(iso: string): string {
 }
 
 function Donut({ segments, centerTop, centerBottom }: {
-  segments: { label: string; value: number; color: string }[];
+  segments: { label: string; value: number; color: string; opacity?: number }[];
   centerTop: string;
   centerBottom: string;
 }) {
@@ -64,6 +64,7 @@ function Donut({ segments, centerTop, centerBottom }: {
                     fill="none"
                     strokeWidth="20"
                     stroke={s.color}
+                    strokeOpacity={s.opacity ?? 1}
                     strokeDasharray={`${Math.max(len - 3, 0)} ${C - len + 3}`}
                     strokeDashoffset={-offset}
                   />
@@ -80,7 +81,7 @@ function Donut({ segments, centerTop, centerBottom }: {
       <div className="mt-3 w-full space-y-1.5">
         {segments.map((s) => (
           <div key={s.label} className="flex items-center gap-2 text-xs">
-            <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color }} />
+            <span className="h-3 w-3 shrink-0 rounded-full" style={{ backgroundColor: s.color, opacity: s.opacity ?? 1 }} />
             <span className="flex-1 truncate font-bold text-[#475569]">{s.label}</span>
             <span className="font-black text-[#0F172A]">{s.value}</span>
             <span className="w-10 text-right font-bold text-[#475569]">
@@ -136,6 +137,7 @@ export default function Reports({ entries, onToast }: ReportsProps) {
   const concluidos = inPeriod.filter((e) => e.status === 'concluido').length;
   const pendentes = inPeriod.filter((e) => e.status === 'aguardando_peca').length;
   const disponibilidade = inPeriod.filter((e) => e.status === 'aguardando_disponibilidade').length;
+  const servicoExterno = inPeriod.filter((e) => e.status === 'servico_externo').length;
   const externos = inPeriod.filter((e) => e.serviceType === 'externo').length;
   const tempoTotal = totalDurationMinutes(inPeriod);
   const comDuracao = entriesWithDuration(inPeriod);
@@ -175,8 +177,9 @@ export default function Reports({ entries, onToast }: ReportsProps) {
     { emoji: '✅', label: 'Concluídos', value: String(concluidos) },
     { emoji: '⏳', label: 'Aguardando peça', value: String(pendentes) },
     { emoji: '🛏️', label: 'Ag. Disponibilidade', value: String(disponibilidade) },
-    { emoji: '📌', label: 'Pendentes (total)', value: String(pendentes + disponibilidade) },
-    { emoji: '🚑', label: 'Externos', value: String(externos) },
+    { emoji: '🚑', label: 'Serviço Externo', value: String(servicoExterno) },
+    { emoji: '📌', label: 'Pendentes (total)', value: String(pendentes + disponibilidade + servicoExterno) },
+    { emoji: '🏥', label: 'Externos (tipo)', value: String(externos) },
     { emoji: '⏱️', label: 'Tempo em serviço', value: formatMinutesTotal(tempoTotal) },
     { emoji: '📈', label: 'Média por serviço', value: comDuracao > 0 ? formatMinutesTotal(tempoMedio) : '—' },
   ];
@@ -202,8 +205,11 @@ export default function Reports({ entries, onToast }: ReportsProps) {
 
       {/* KPIs */}
       <div className="grid grid-cols-2 gap-3">
-        {kpis.map((k) => (
-          <div key={k.label} className="rounded-3xl border-2 border-[#E2E8F0] bg-white p-3.5">
+        {kpis.map((k, i) => (
+          <div
+            key={k.label}
+            className={`rounded-3xl border-2 border-[#E2E8F0] bg-white p-3.5 ${i === kpis.length - 1 && kpis.length % 2 === 1 ? 'col-span-2' : ''}`}
+          >
             <div className="text-[11px] font-extrabold uppercase tracking-wide text-[#475569]">
               {k.emoji} {k.label}
             </div>
@@ -254,6 +260,7 @@ export default function Reports({ entries, onToast }: ReportsProps) {
               { label: 'Concluído', value: concluidos, color: '#1E40AF' },
               { label: 'Aguardando Peça', value: pendentes, color: '#0F172A' },
               { label: 'Ag. Disponibilidade', value: disponibilidade, color: '#475569' },
+              { label: 'Serviço Externo', value: servicoExterno, color: '#1E40AF', opacity: 0.45 },
             ]}
           />
         </section>

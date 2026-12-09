@@ -7,12 +7,17 @@ export function formatOsCopy(entry: Entry): string {
   const br = `${d}/${m}/${y}`;
   const dur = formatDuration(entry.time, entry.endTime);
   const clock = entry.endTime ? `${entry.time}→${entry.endTime}` : entry.time;
-  const tipo =
-    entry.serviceType === 'externo'
-      ? `Externo${entry.externalPlace ? ` — ${entry.externalPlace}` : ''}`
-      : SERVICE_TYPE_LABEL.interno;
+  // Status "Serviço Externo" já diz o tipo — não duplica; mantém só o local/empresa.
+  const tipoTxt =
+    entry.status === 'servico_externo'
+      ? entry.externalPlace
+        ? ` | Local: ${entry.externalPlace}`
+        : ''
+      : entry.serviceType === 'externo'
+        ? ` | Tipo: Externo${entry.externalPlace ? ` — ${entry.externalPlace}` : ''}`
+        : ` | Tipo: ${SERVICE_TYPE_LABEL.interno}`;
   const durTxt = dur && dur !== '0min' ? ` | Duração: ${dur}` : '';
-  return `[${br} ${clock}] OS: ${entry.osNumber || 'S/N'} | Status: ${STATUS_LABEL[entry.status]} | Tipo: ${tipo} | Setor: ${entry.sector} | Equip: ${entry.equipment} | NS: ${entry.serialNumber || 'N/I'}${durTxt} | Serviço: ${entry.description}`;
+  return `[${br} ${clock}] OS: ${entry.osNumber || 'S/N'} | Status: ${STATUS_LABEL[entry.status]}${tipoTxt} | Setor: ${entry.sector} | Equip: ${entry.equipment} | NS: ${entry.serialNumber || 'N/I'}${durTxt} | Serviço: ${entry.description}`;
 }
 
 /**

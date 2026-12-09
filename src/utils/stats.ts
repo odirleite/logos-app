@@ -1,4 +1,5 @@
 import type { Entry } from '../types';
+import { STATUS_LABEL } from '../types';
 import { nowISO, addDaysISO, formatDateBr, durationMinutes, elapsedLabel } from './date';
 
 export type ReportPeriod = 'semana' | 'mes' | 'tudo';
@@ -85,6 +86,7 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
   const concluidos = entries.filter((e) => e.status === 'concluido').length;
   const pendentes = entries.filter((e) => e.status === 'aguardando_peca');
   const disponibilidade = entries.filter((e) => e.status === 'aguardando_disponibilidade');
+  const servicoExterno = entries.filter((e) => e.status === 'servico_externo');
   const externos = entries.filter((e) => e.serviceType === 'externo');
   const tempoMin = totalDurationMinutes(entries);
   const pct = total > 0 ? Math.round((concluidos / total) * 100) : 0;
@@ -96,7 +98,8 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
     `✅ Concluídos: ${concluidos} (${pct}%)`,
     `⏳ Aguardando peça: ${pendentes.length}`,
     `🛏️ Ag. disponibilidade do setor: ${disponibilidade.length}`,
-    `🚑 Externos: ${externos.length}`,
+    `🚑 Em serviço externo: ${servicoExterno.length}`,
+    `🚑 Externos (tipo): ${externos.length}`,
     `⏱️ Tempo em serviço: ${formatMinutesTotal(tempoMin)}`,
   ];
 
@@ -126,6 +129,14 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
     for (const e of disponibilidade) {
       const tipo = e.serviceType === 'externo' ? ` | 🚑 ${e.externalPlace || 'Externo'}` : '';
       linhas.push(`- ${formatDateBr(e.date)} ${e.time} | ${e.sector} | ${e.equipment} | OS: ${e.osNumber || 'S/N'} | NS: ${e.serialNumber || 'N/I'}${tipo} | ${e.description}`);
+    }
+  }
+
+  if (servicoExterno.length > 0) {
+    linhas.push('', '🚑 Serviços Externos:');
+    for (const e of servicoExterno) {
+      const local = e.externalPlace ? ` | Local: ${e.externalPlace}` : '';
+      linhas.push(`- ${formatDateBr(e.date)} ${e.time} | ${e.sector} | ${e.equipment} | OS: ${e.osNumber || 'S/N'} | NS: ${e.serialNumber || 'N/I'}${local} | ${e.description}`);
     }
   }
 
@@ -168,7 +179,7 @@ export function entriesToCsv(entries: Entry[]): string {
       e.time,
       e.endTime,
       dur,
-      e.status === 'concluido' ? 'Concluído' : e.status === 'aguardando_peca' ? 'Aguardando Peça' : 'Ag. Disponibilidade Setor',
+      STATUS_LABEL[e.status],
       e.serviceType === 'externo' ? 'Externo' : 'Interno',
       e.serviceType === 'externo' ? e.externalPlace : '',
       e.osNumber,

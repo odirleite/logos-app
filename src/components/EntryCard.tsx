@@ -20,6 +20,7 @@ interface EntryCardProps {
 export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart }: EntryCardProps) {
   const isPending = entry.status === 'aguardando_peca';
   const isAvailability = entry.status === 'aguardando_disponibilidade';
+  const isExternalStatus = entry.status === 'servico_externo';
   const isExternal = entry.serviceType === 'externo';
   const confirmando = confirmId === entry.id;
   const [copied, setCopied] = useState(false);
@@ -38,7 +39,9 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
           ? 'border-[#475569] border-l-8 border-l-[#0F172A]'
           : isAvailability
             ? 'border-[#475569]/70 border-l-8 border-l-dashed border-l-[#475569]'
-            : 'border-[#E2E8F0] border-l-8 border-l-[#1E40AF]'
+            : isExternalStatus
+              ? 'border-[#1E40AF]/60 border-l-8 border-l-[#1E40AF]'
+              : 'border-[#E2E8F0] border-l-8 border-l-[#1E40AF]'
       }`}
     >
       {/* Linha superior: horário (início→término) • setor */}
@@ -67,10 +70,16 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
 
       {/* Badges: pendência / externo / OS */}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
-        {isExternal && (
+        {isExternalStatus ? (
           <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
-            🚑 Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
+            🚑 Serviço Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
           </span>
+        ) : (
+          isExternal && (
+            <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
+              🚑 Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
+            </span>
+          )
         )}
         {isPending && (
           <span className="inline-flex items-center rounded-full bg-[#0F172A] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(15,23,42,0.35)]">
