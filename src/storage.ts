@@ -1,4 +1,5 @@
-import type { Entry } from './types';
+import type { Entry, CardColorKey } from './types';
+import { CARD_COLORS } from './types';
 
 const STORAGE_KEY = 'logos_entries_v1';
 
@@ -26,6 +27,9 @@ export function normalizeEntry(raw: Partial<Entry> & Record<string, unknown>): E
     equipment: str(raw.equipment),
     serialNumber: str(raw.serialNumber),
     description: str(raw.description),
+    cardColor: (Object.keys(CARD_COLORS) as CardColorKey[]).includes(raw.cardColor as CardColorKey)
+      ? (raw.cardColor as CardColorKey)
+      : '',
     createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : Date.now(),
   };
 }

@@ -1,6 +1,7 @@
 import { useState, useCallback, useMemo, useEffect } from 'react';
-import { X } from 'lucide-react';
-import type { Entry, EntryStatus, ServiceType } from '../types';
+import { X, Check } from 'lucide-react';
+import type { Entry, EntryStatus, ServiceType, CardColorKey } from '../types';
+import { CARD_COLORS } from '../types';
 import { nowISO, nowTime, formatDuration } from '../utils/date';
 
 export interface EntryFormValues {
@@ -15,6 +16,7 @@ export interface EntryFormValues {
   equipment: string;
   serialNumber: string;
   description: string;
+  cardColor: CardColorKey | '';
 }
 
 interface EntryFormProps {
@@ -51,6 +53,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
   const [time, setTime] = useState(nowTime());
   const [endTime, setEndTime] = useState(nowTime());
   const [description, setDescription] = useState('');
+  const [cardColor, setCardColor] = useState<CardColorKey | ''>('');
 
   // Sincroniza ao (re)abrir: edição usa os dados do registro; "Novo" usa
   // data/hora locais do momento da abertura (início e término já preenchidos).
@@ -68,6 +71,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
     setTime(entry?.time ?? nowTime());
     setEndTime(entry?.endTime || nowTime());
     setDescription(entry?.description ?? '');
+    setCardColor(entry?.cardColor ?? '');
   }, [open, entry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isEdit = entry !== null;
@@ -105,9 +109,10 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
         equipment: equipment.trim(),
         serialNumber: serialNumber.trim().toUpperCase(),
         description: description.trim(),
+        cardColor,
       });
     },
-    [osNumber, status, serviceType, isExternal, externalPlace, date, time, endTime, sector, equipment, serialNumber, description, invalid, onSave]
+    [osNumber, status, serviceType, isExternal, externalPlace, date, time, endTime, sector, equipment, serialNumber, description, cardColor, invalid, onSave]
   );
 
   if (!open) return null;
@@ -306,6 +311,49 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
+          </div>
+
+          {/* 9. Cor do card */}
+          <div className="space-y-1.5">
+            <label className={labelCls}>🎨 Cor do card</label>
+            <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
+              <button
+                type="button"
+                onClick={() => setCardColor('')}
+                aria-label="Cor automática (pelo status)"
+                title="Automático (pelo status)"
+                className={`flex h-10 items-center rounded-full border-2 px-3 text-[11px] font-black transition active:scale-95 ${
+                  cardColor === ''
+                    ? 'border-[#0F172A] bg-[#0F172A] text-white'
+                    : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:border-[#475569]'
+                }`}
+              >
+                Automático
+              </button>
+              {(Object.entries(CARD_COLORS) as [CardColorKey, (typeof CARD_COLORS)[CardColorKey]][]).map(([key, c]) => {
+                const active = cardColor === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setCardColor(active ? '' : key)}
+                    aria-label={`Cor ${c.label}`}
+                    title={c.label}
+                    style={{ backgroundColor: c.hex }}
+                    className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_4px_10px_rgba(15,23,42,0.25)] transition active:scale-90 ${
+                      active ? 'ring-[3px] ring-[#0F172A] ring-offset-2 scale-110' : 'hover:scale-110'
+                    }`}
+                  >
+                    {active && <Check size={20} strokeWidth={3.5} style={{ color: c.darkCheck ? '#0F172A' : '#FFFFFF' }} />}
+                  </button>
+                );
+              })}
+            </div>
+            <p className="text-[10px] font-semibold text-[#475569]">
+              {cardColor === ''
+                ? 'Automático: a cor segue o status (azul, grafite, ardósia…) 🎨'
+                : `Card pintado de ${CARD_COLORS[cardColor].label.toLowerCase()} — toque de novo para voltar ao automático.`}
+            </p>
           </div>
 
           {invalid && (

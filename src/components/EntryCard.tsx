@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Check } from 'lucide-react';
 import type { Entry } from '../types';
+import { CARD_COLORS } from '../types';
 import { formatDuration } from '../utils/date';
 
 interface EntryCardProps {
@@ -22,6 +23,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
   const isAvailability = entry.status === 'aguardando_disponibilidade';
   const isExternalStatus = entry.status === 'servico_externo';
   const isExternal = entry.serviceType === 'externo';
+  const customColor = entry.cardColor ? CARD_COLORS[entry.cardColor] : null;
   const confirmando = confirmId === entry.id;
   const [copied, setCopied] = useState(false);
   const duration = formatDuration(entry.time, entry.endTime);
@@ -34,6 +36,15 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
 
   return (
     <div
+      style={
+        customColor
+          ? {
+              borderColor: `${customColor.hex}99`,
+              borderLeftColor: customColor.hex,
+              backgroundColor: `${customColor.hex}14`,
+            }
+          : undefined
+      }
       className={`animate-card-in relative overflow-hidden rounded-3xl border-2 bg-white p-3.5 pl-4 shadow-[0_6px_18px_rgba(15,23,42,0.08)] ${
         isPending
           ? 'border-[#475569] border-l-8 border-l-[#0F172A]'

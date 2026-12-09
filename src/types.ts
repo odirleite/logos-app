@@ -5,6 +5,20 @@ export type ServiceType = 'interno' | 'externo';
 
 export type EntryFilter = 'todos' | 'pendentes' | 'disponibilidade' | 'externos';
 
+/** Cor personalizada do card ('' = automático, segue a cor do status). */
+export type CardColorKey = 'azul' | 'verde' | 'vermelho' | 'amarelo' | 'laranja' | 'roxo' | 'rosa' | 'grafite';
+
+export const CARD_COLORS: Record<CardColorKey, { label: string; hex: string; darkCheck?: boolean }> = {
+  azul: { label: 'Azul', hex: '#1E40AF' },
+  verde: { label: 'Verde', hex: '#16A34A' },
+  vermelho: { label: 'Vermelho', hex: '#DC2626' },
+  amarelo: { label: 'Amarelo', hex: '#EAB308', darkCheck: true },
+  laranja: { label: 'Laranja', hex: '#EA580C' },
+  roxo: { label: 'Roxo', hex: '#7C3AED' },
+  rosa: { label: 'Rosa', hex: '#DB2777' },
+  grafite: { label: 'Grafite', hex: '#0F172A' },
+};
+
 export interface Entry {
   id: string;
   osNumber: string;
@@ -21,6 +35,8 @@ export interface Entry {
   equipment: string;
   serialNumber: string;
   description: string;
+  /** Cor do card escolhida pelo técnico ('' = automática pelo status) */
+  cardColor: CardColorKey | '';
   createdAt: number;
 }
 
