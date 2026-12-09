@@ -16,7 +16,7 @@ const PUBLIC = path.resolve(__dirname, '../public');
 
 /* ---------- Paleta LogOS ---------- */
 const BG = [15, 23, 42];        // slate-900 #0f172a
-const EMERALD = [16, 185, 129]; // emerald-500 #10b981
+const TRUST_BLUE = [30, 64, 175]; // Azul Confiança #1E40AF
 const WHITE = [255, 255, 255];
 
 /* ---------- CRC32 (padrão PNG/zlib) ---------- */
@@ -74,7 +74,7 @@ function writePNG({ width, height, pixels, file }) {
   console.log(`Gerado ${path.relative(process.cwd(), file)} (${png.length.toLocaleString()} bytes)`);
 }
 
-/* ---------- Desenho do ícone: quadrado arredondado esmeralda + "L" branca ---------- */
+/* ---------- Desenho do ícone: quadrado arredondado azul-confiança + "L" branca ---------- */
 function draw(size, file) {
   const w = size;
   const h = size;
@@ -107,7 +107,7 @@ function draw(size, file) {
         if (dx * dx + dy * dy > r * r) fora = true;
       }
       if (!fora) {
-        pixels[y][x] = EMERALD.slice();
+        pixels[y][x] = TRUST_BLUE.slice();
       }
     }
   }

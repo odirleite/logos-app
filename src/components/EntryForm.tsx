@@ -36,8 +36,8 @@ function topOptions(entries: Entry[], field: 'sector' | 'equipment'): string[] {
 }
 
 const inputCls =
-  'w-full py-2.5 px-3 rounded-xl border-2 border-white/15 bg-white/[0.07] text-white text-sm placeholder:text-violet-200/40 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30';
-const labelCls = 'text-[11px] font-extrabold text-violet-100/80 uppercase tracking-wider';
+  'w-full py-2.5 px-3 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] text-sm placeholder:text-[#475569]/60 focus:border-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/25';
+const labelCls = 'text-[11px] font-extrabold text-[#475569] uppercase tracking-wider';
 
 export default function EntryForm({ open, onClose, onSave, entry, entries }: EntryFormProps) {
   const [status, setStatus] = useState<EntryStatus>('concluido');
@@ -112,7 +112,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
   const segBtn = (active: boolean, activeCls: string) =>
     `flex-1 py-3.5 rounded-2xl text-sm font-extrabold border-2 transition active:scale-[0.98] ${
-      active ? activeCls : 'border-white/15 bg-white/[0.06] text-violet-100/60 hover:text-white'
+      active ? activeCls : 'border-[#E2E8F0] bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]'
     }`;
 
   const pills = (options: string[], onPick: (v: string) => void) =>
@@ -123,7 +123,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
             key={opt}
             type="button"
             onClick={() => onPick(opt)}
-            className="px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300/40 bg-amber-400/15 text-amber-100 hover:bg-amber-400/30 transition"
+            className="px-2.5 py-1 rounded-full text-[11px] font-bold border border-[#475569]/30 bg-[#E2E8F0] text-[#0F172A] hover:bg-[#1E40AF] hover:text-white transition"
           >
             {opt}
           </button>
@@ -133,13 +133,13 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-violet-950/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-white/15 bg-[#251448] p-5 shadow-[0_25px_60px_-12px_rgba(217,70,239,0.45)]">
+      <div className="absolute inset-0 bg-[#0F172A]/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-[#E2E8F0] bg-white p-5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.45)]">
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-xl font-black text-white">
+          <h2 className="text-xl font-black text-[#0F172A]">
             {isEdit ? '✏️ Editar Atendimento' : '🎉 Novo Registro'}
           </h2>
-          <button type="button" onClick={onClose} className="rounded-full bg-white/10 p-1.5 text-violet-100 hover:bg-white/20 hover:text-white" aria-label="Fechar">
+          <button type="button" onClick={onClose} className="rounded-full bg-[#E2E8F0] p-1.5 text-[#0F172A] hover:bg-[#1E40AF] hover:text-white" aria-label="Fechar">
             <X size={20} />
           </button>
         </div>
@@ -152,14 +152,14 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               <button
                 type="button"
                 onClick={() => setStatus('concluido')}
-                className={segBtn(status === 'concluido', 'border-transparent bg-gradient-to-r from-emerald-400 to-green-600 text-white shadow-[0_6px_16px_rgba(16,185,129,0.5)]')}
+                className={segBtn(status === 'concluido', 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')}
               >
                 ✅ Concluído
               </button>
               <button
                 type="button"
                 onClick={() => setStatus('aguardando_peca')}
-                className={segBtn(status === 'aguardando_peca', 'border-transparent bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-[0_6px_16px_rgba(245,158,11,0.5)]')}
+                className={segBtn(status === 'aguardando_peca', 'border-transparent bg-[#0F172A] text-white shadow-[0_6px_16px_rgba(15,23,42,0.35)]')}
               >
                 ⏳ Aguardando Peça
               </button>
@@ -173,14 +173,14 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               <button
                 type="button"
                 onClick={() => setServiceType('interno')}
-                className={segBtn(!isExternal, 'border-transparent bg-gradient-to-r from-violet-400 to-purple-600 text-white shadow-[0_6px_16px_rgba(139,92,246,0.5)]')}
+                className={segBtn(!isExternal, 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')}
               >
                 🏥 Interno
               </button>
               <button
                 type="button"
                 onClick={() => setServiceType('externo')}
-                className={segBtn(isExternal, 'border-transparent bg-gradient-to-r from-cyan-400 to-sky-600 text-white shadow-[0_6px_16px_rgba(6,182,212,0.5)]')}
+                className={segBtn(isExternal, 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')}
               >
                 🚑 Externo
               </button>
@@ -189,18 +189,18 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
           {/* Seção exclusiva do serviço externo */}
           {isExternal && (
-            <div className="space-y-1.5 rounded-2xl border-2 border-cyan-300/50 bg-cyan-400/10 p-3 animate-card-in">
-              <label className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200" htmlFor="externalPlace">
-                📍 Onde foi o serviço externo? <span className="text-red-400">*</span>
+            <div className="space-y-1.5 rounded-2xl border-2 border-[#1E40AF]/40 bg-[#1E40AF]/5 p-3 animate-card-in">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E40AF]" htmlFor="externalPlace">
+                📍 Onde foi o serviço externo? <span className="text-[#1E40AF]">*</span>
               </label>
               <input
                 id="externalPlace"
-                className="w-full rounded-xl border-2 border-cyan-300/40 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
+                className="w-full rounded-xl border-2 border-[#1E40AF]/30 bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#475569]/60 focus:border-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/25"
                 placeholder="Ex: Hospital Vida Nova — contrato externo"
                 value={externalPlace}
                 onChange={(e) => setExternalPlace(e.target.value)}
               />
-              <p className="text-[10px] font-semibold text-cyan-100/60">Aparece no card como 🚑 Externo e no filtro de externos.</p>
+              <p className="text-[10px] font-semibold text-[#475569]">Aparece no card como 🚑 Externo e no filtro de externos.</p>
             </div>
           )}
 
@@ -212,14 +212,14 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
           {/* 4. Setor */}
           <div className="space-y-1.5">
-            <label className={labelCls} htmlFor="sector">📍 Setor <span className="text-red-400">*</span></label>
+            <label className={labelCls} htmlFor="sector">📍 Setor <span className="text-[#1E40AF]">*</span></label>
             <input id="sector" className={inputCls} placeholder="Ex: UTI Adulto" value={sector} onChange={(e) => setSector(e.target.value)} autoComplete="off" />
             {pills(filteredSectors, setSector)}
           </div>
 
           {/* 5. Equipamento */}
           <div className="space-y-1.5">
-            <label className={labelCls} htmlFor="equipment">🔧 Equipamento <span className="text-red-400">*</span></label>
+            <label className={labelCls} htmlFor="equipment">🔧 Equipamento <span className="text-[#1E40AF]">*</span></label>
             <input id="equipment" className={inputCls} placeholder="Ex: Monitor Multiparâmetro" value={equipment} onChange={(e) => setEquipment(e.target.value)} autoComplete="off" />
             {pills(filteredEquipments, setEquipment)}
           </div>
@@ -253,11 +253,11 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
           </div>
           <div className="-mt-2">
             {duration && duration !== '0min' ? (
-              <span className="inline-flex items-center rounded-full bg-emerald-400/20 border border-emerald-300/40 px-2.5 py-1 text-[11px] font-extrabold text-emerald-200">
+              <span className="inline-flex items-center rounded-full bg-[#E2E8F0] border border-[#1E40AF]/40 px-2.5 py-1 text-[11px] font-extrabold text-[#1E40AF]">
                 ⏱️ Serviço de {duration}
               </span>
             ) : (
-              <span className="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-[11px] font-bold text-amber-100/80">
+              <span className="inline-flex items-center rounded-full bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 text-[11px] font-bold text-[#475569]">
                 🏁 Ajuste o horário de término ao concluir o serviço
               </span>
             )}
@@ -277,7 +277,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
           </div>
 
           {invalid && (
-            <p className="text-[11px] font-bold text-amber-200">
+            <p className="text-[11px] font-bold text-[#475569]">
               ⚠️ Para salvar, preencha {missingExternalPlace ? 'o local do serviço externo' : 'setor e equipamento'}
               {missingExternalPlace && sector.trim() === '' ? ', além de setor e equipamento' : ''}.
             </p>
@@ -287,7 +287,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
             <button
               type="button"
               onClick={onClose}
-              className="flex-1 rounded-2xl border-2 border-white/15 bg-white/[0.06] py-3 text-sm font-extrabold text-violet-100/80 hover:bg-white/10 transition active:scale-[0.98]"
+              className="flex-1 rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] py-3 text-sm font-extrabold text-[#475569] hover:text-[#0F172A] transition active:scale-[0.98]"
             >
               ↩️ Cancelar
             </button>
@@ -296,8 +296,8 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               disabled={invalid}
               className={`flex-[2] rounded-2xl py-3 text-sm font-black text-white transition active:scale-[0.98] ${
                 invalid
-                  ? 'bg-white/10 text-white/40 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-orange-500 via-pink-600 to-violet-600 shadow-[0_8px_20px_rgba(217,70,239,0.45)] hover:brightness-110'
+                  ? 'bg-[#E2E8F0] text-[#475569]/60 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-[#1E40AF] to-[#0F172A] shadow-[0_8px_20px_rgba(30,64,175,0.4)] hover:brightness-125'
               }`}
             >
               {isEdit ? '💾 Salvar Alterações' : '🚀 Registrar Atendimento'}

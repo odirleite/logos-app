@@ -6,7 +6,7 @@ export default function Toast({ msg }: ToastProps) {
   if (!msg) return null;
   return (
     <div
-      className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-xs bg-slate-800 border border-slate-600 text-slate-100 text-sm px-4 py-3 rounded-xl shadow-[0_20px_25px_-5px_rgba(0,0,0,0.5)] animate-toast-in"
+      className="fixed bottom-24 left-1/2 -translate-x-1/2 z-[60] max-w-xs bg-[#0F172A] border-2 border-[#1E40AF] text-[#F8FAFC] text-sm font-bold px-4 py-3 rounded-2xl shadow-[0_16px_32px_rgba(15,23,42,0.4)] animate-toast-in"
       role="status"
       aria-live="polite"
     >

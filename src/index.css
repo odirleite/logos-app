@@ -4,14 +4,12 @@
 
 @layer base {
   body {
-    @apply text-slate-50 antialiased;
-    /* Fundo divertido em camadas: brilhos coloridos sobre violeta profundo */
-    background-color: #180e2e;
+    @apply text-[#0F172A] antialiased;
+    /* Paleta LogOS: Branco Gelo + brilho sutil de Azul Confiança no topo */
+    background-color: #F8FAFC;
     background-image:
-      radial-gradient(620px 340px at 8% -6%, rgba(245, 158, 11, 0.28), transparent 65%),
-      radial-gradient(720px 420px at 96% -4%, rgba(217, 70, 239, 0.30), transparent 65%),
-      radial-gradient(640px 460px at 50% 112%, rgba(6, 182, 212, 0.22), transparent 65%),
-      linear-gradient(180deg, #21123f 0%, #180e2e 55%, #100826 100%);
+      radial-gradient(700px 320px at 50% -8%, rgba(30, 64, 175, 0.10), transparent 65%),
+      linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 45%, #F8FAFC 100%);
     background-attachment: fixed;
     font-family:
       ui-rounded,
@@ -33,10 +31,10 @@
     flex-direction: column;
   }
 
-  /* Indicador dos pickers de data/hora em modo escuro */
+  /* Indicador dos pickers de data/hora */
   input[type='date']::-webkit-calendar-picker-indicator,
   input[type='time']::-webkit-calendar-picker-indicator {
-    filter: invert(1) brightness(2);
+    filter: invert(25%) sepia(35%) saturate(900%) hue-rotate(192deg);
     cursor: pointer;
   }
 
@@ -55,7 +53,7 @@
     animation: toastIn 220ms ease-out forwards;
   }
 
-  /* FAB: pulso suave e convidativo (sem ser irritante) */
+  /* FAB: pulso suave e convidativo */
   @keyframes fabPulse {
     0%,
     100% {

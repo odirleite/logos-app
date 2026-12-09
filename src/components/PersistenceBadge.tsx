@@ -15,8 +15,8 @@ export default function PersistenceBadge({ status, inline }: PersistenceBadgePro
       className={[
         'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-extrabold border-2',
         blindado
-          ? 'border-emerald-300/50 bg-emerald-400/20 text-emerald-100'
-          : 'border-amber-300/60 bg-amber-400/20 text-amber-100',
+          ? 'border-[#E2E8F0] bg-[#1E40AF] text-white'
+          : 'border-[#0F172A] bg-[#E2E8F0] text-[#0F172A]',
         inline ? 'whitespace-nowrap' : '',
       ].join(' ')}
     >

@@ -221,8 +221,8 @@ export default function App() {
           onClick={() => setView('registros')}
           className={`flex-1 rounded-full py-3 text-sm font-black border-2 transition active:scale-95 ${
             view === 'registros'
-              ? 'border-transparent bg-gradient-to-r from-amber-400 to-orange-500 text-white shadow-[0_8px_18px_rgba(245,158,11,0.45)]'
-              : 'border-white/20 bg-white/[0.06] text-violet-100/70 hover:text-white'
+              ? 'border-transparent bg-[#0F172A] text-white shadow-[0_8px_18px_rgba(15,23,42,0.35)]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
           📋 Registros
@@ -231,8 +231,8 @@ export default function App() {
           onClick={() => setView('relatorios')}
           className={`flex-1 rounded-full py-3 text-sm font-black border-2 transition active:scale-95 ${
             view === 'relatorios'
-              ? 'border-transparent bg-gradient-to-r from-pink-500 to-violet-600 text-white shadow-[0_8px_18px_rgba(217,70,239,0.45)]'
-              : 'border-white/20 bg-white/[0.06] text-violet-100/70 hover:text-white'
+              ? 'border-transparent bg-[#1E40AF] text-white shadow-[0_8px_18px_rgba(30,64,175,0.4)]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
           📊 Relatórios {entries.length > 0 ? `(${entries.length})` : ''}
@@ -261,7 +261,7 @@ export default function App() {
       {/* FAB "+ Novo Registro" — gradiente vibrante e pulso suave: impossível ignorar 🚀 */}
       {view === 'registros' && (
       <button
-        className="animate-fab fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-gradient-to-r from-orange-500 via-pink-600 to-violet-600 text-white text-base font-black shadow-[0_14px_30px_rgba(217,70,239,0.55)] hover:brightness-110 active:scale-90 transition"
+        className="animate-fab fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] text-white text-base font-black shadow-[0_14px_30px_rgba(30,64,175,0.45)] ring-2 ring-white/80 hover:brightness-125 active:scale-90 transition"
         onClick={openNew}
         aria-label="Novo Registro"
       >
