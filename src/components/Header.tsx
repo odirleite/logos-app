@@ -35,9 +35,13 @@ export default function Header({
       <div className="mx-auto max-w-md w-full">
         {/* Marca */}
         <div className="mb-3 flex items-center gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#1E40AF] text-xl shadow-[0_6px_16px_rgba(255,255,255,0.25)] ring-2 ring-white/60 rotate-[-4deg]">
-            📋
-          </div>
+          <img
+            src="/logo.svg"
+            alt="LogOS"
+            className="h-11 w-11 shrink-0 rounded-[13px] shadow-[0_6px_16px_rgba(255,255,255,0.25)] ring-2 ring-white/60 rotate-[-4deg]"
+            width={44}
+            height={44}
+          />
           <div className="min-w-0">
             <h1 className="text-[22px] font-black leading-none tracking-tight text-white">
               Log<span className="text-[#F8FAFC]">OS</span> <span className="text-base">🛠️</span>

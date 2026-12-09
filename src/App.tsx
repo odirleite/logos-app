@@ -11,6 +11,7 @@ import Timeline from './components/Timeline';
 import EntryForm, { type EntryFormValues } from './components/EntryForm';
 import BackupDrawer from './components/BackupDrawer';
 import Reports from './components/Reports';
+import InstallBanner from './components/InstallBanner';
 import Toast from './components/Toast';
 
 type View = 'registros' | 'relatorios';
@@ -215,6 +216,9 @@ export default function App() {
         persistStatus={persistStatus}
         onBackupOpen={() => setBackupOpen(true)}
       />
+      {/* Instalação como aplicativo (some quando já instalado) */}
+      <InstallBanner />
+
       {/* Navegação entre seções */}
       <nav className="mx-auto flex w-full max-w-md gap-2 px-4 pt-3" aria-label="Seções do aplicativo">
         <button
