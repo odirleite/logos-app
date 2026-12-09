@@ -1,0 +1,310 @@
+import { useState, useCallback, useMemo, useEffect } from 'react';
+import { X } from 'lucide-react';
+import type { Entry, EntryStatus, ServiceType } from '../types';
+import { nowISO, nowTime, formatDuration } from '../utils/date';
+
+export interface EntryFormValues {
+  osNumber: string;
+  status: EntryStatus;
+  serviceType: ServiceType;
+  externalPlace: string;
+  date: string;
+  time: string;
+  endTime: string;
+  sector: string;
+  equipment: string;
+  serialNumber: string;
+  description: string;
+}
+
+interface EntryFormProps {
+  open: boolean;
+  onClose: () => void;
+  onSave: (values: EntryFormValues) => void;
+  entry: Entry | null;
+  entries: Entry[];
+}
+
+function topOptions(entries: Entry[], field: 'sector' | 'equipment'): string[] {
+  const freq = new Map<string, number>();
+  for (const e of entries) {
+    const v = e[field].trim();
+    if (!v) continue;
+    freq.set(v, (freq.get(v) || 0) + 1);
+  }
+  return [...freq.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+}
+
+const inputCls =
+  'w-full py-2.5 px-3 rounded-xl border-2 border-white/15 bg-white/[0.07] text-white text-sm placeholder:text-violet-200/40 focus:border-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400/30';
+const labelCls = 'text-[11px] font-extrabold text-violet-100/80 uppercase tracking-wider';
+
+export default function EntryForm({ open, onClose, onSave, entry, entries }: EntryFormProps) {
+  const [status, setStatus] = useState<EntryStatus>('concluido');
+  const [serviceType, setServiceType] = useState<ServiceType>('interno');
+  const [externalPlace, setExternalPlace] = useState('');
+  const [osNumber, setOsNumber] = useState('');
+  const [sector, setSector] = useState('');
+  const [equipment, setEquipment] = useState('');
+  const [serialNumber, setSerialNumber] = useState('');
+  const [date, setDate] = useState(nowISO());
+  const [time, setTime] = useState(nowTime());
+  const [endTime, setEndTime] = useState(nowTime());
+  const [description, setDescription] = useState('');
+
+  // Sincroniza ao (re)abrir: edição usa os dados do registro; "Novo" usa
+  // data/hora locais do momento da abertura (início e término já preenchidos).
+  useEffect(() => {
+    if (!open) return;
+    setStatus(entry?.status ?? 'concluido');
+    setServiceType(entry?.serviceType ?? 'interno');
+    setExternalPlace(entry?.externalPlace ?? '');
+    setOsNumber(entry?.osNumber ?? '');
+    setSector(entry?.sector ?? '');
+    setEquipment(entry?.equipment ?? '');
+    setSerialNumber(entry?.serialNumber ?? '');
+    setDate(entry?.date ?? nowISO());
+    setTime(entry?.time ?? nowTime());
+    setEndTime(entry?.endTime || nowTime());
+    setDescription(entry?.description ?? '');
+  }, [open, entry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const isEdit = entry !== null;
+  const isExternal = serviceType === 'externo';
+
+  const sectorOptions = useMemo(() => topOptions(entries, 'sector'), [entries]);
+  const equipmentOptions = useMemo(() => topOptions(entries, 'equipment'), [entries]);
+  const filteredSectors = useMemo(
+    () => sectorOptions.filter((o) => o.toLowerCase().includes(sector.trim().toLowerCase()) && o !== sector.trim()).slice(0, 8),
+    [sectorOptions, sector]
+  );
+  const filteredEquipments = useMemo(
+    () => equipmentOptions.filter((o) => o.toLowerCase().includes(equipment.trim().toLowerCase()) && o !== equipment.trim()).slice(0, 8),
+    [equipmentOptions, equipment]
+  );
+
+  const duration = formatDuration(time, endTime);
+  const missingExternalPlace = isExternal && externalPlace.trim() === '';
+  const invalid = sector.trim() === '' || equipment.trim() === '' || missingExternalPlace;
+
+  const handleSubmit = useCallback(
+    (e: React.FormEvent) => {
+      e.preventDefault();
+      if (invalid) return;
+      onSave({
+        osNumber: osNumber.trim(),
+        status,
+        serviceType,
+        externalPlace: isExternal ? externalPlace.trim() : '',
+        date,
+        time,
+        endTime,
+        sector: sector.trim(),
+        equipment: equipment.trim(),
+        serialNumber: serialNumber.trim().toUpperCase(),
+        description: description.trim(),
+      });
+    },
+    [osNumber, status, serviceType, isExternal, externalPlace, date, time, endTime, sector, equipment, serialNumber, description, invalid, onSave]
+  );
+
+  if (!open) return null;
+
+  const segBtn = (active: boolean, activeCls: string) =>
+    `flex-1 py-3.5 rounded-2xl text-sm font-extrabold border-2 transition active:scale-[0.98] ${
+      active ? activeCls : 'border-white/15 bg-white/[0.06] text-violet-100/60 hover:text-white'
+    }`;
+
+  const pills = (options: string[], onPick: (v: string) => void) =>
+    options.length > 0 ? (
+      <div className="flex flex-wrap gap-1.5 pt-1.5">
+        {options.map((opt) => (
+          <button
+            key={opt}
+            type="button"
+            onClick={() => onPick(opt)}
+            className="px-2.5 py-1 rounded-full text-[11px] font-bold border border-amber-300/40 bg-amber-400/15 text-amber-100 hover:bg-amber-400/30 transition"
+          >
+            {opt}
+          </button>
+        ))}
+      </div>
+    ) : null;
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
+      <div className="absolute inset-0 bg-violet-950/70 backdrop-blur-sm" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-white/15 bg-[#251448] p-5 shadow-[0_25px_60px_-12px_rgba(217,70,239,0.45)]">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 className="text-xl font-black text-white">
+            {isEdit ? '✏️ Editar Atendimento' : '🎉 Novo Registro'}
+          </h2>
+          <button type="button" onClick={onClose} className="rounded-full bg-white/10 p-1.5 text-violet-100 hover:bg-white/20 hover:text-white" aria-label="Fechar">
+            <X size={20} />
+          </button>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          {/* 1. Status */}
+          <div className="space-y-1.5">
+            <label className={labelCls}>✅ Status</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setStatus('concluido')}
+                className={segBtn(status === 'concluido', 'border-transparent bg-gradient-to-r from-emerald-400 to-green-600 text-white shadow-[0_6px_16px_rgba(16,185,129,0.5)]')}
+              >
+                ✅ Concluído
+              </button>
+              <button
+                type="button"
+                onClick={() => setStatus('aguardando_peca')}
+                className={segBtn(status === 'aguardando_peca', 'border-transparent bg-gradient-to-r from-amber-500 to-orange-600 text-white shadow-[0_6px_16px_rgba(245,158,11,0.5)]')}
+              >
+                ⏳ Aguardando Peça
+              </button>
+            </div>
+          </div>
+
+          {/* 2. Tipo de serviço: Interno x Externo */}
+          <div className="space-y-1.5">
+            <label className={labelCls}>🚑 Tipo de serviço</label>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => setServiceType('interno')}
+                className={segBtn(!isExternal, 'border-transparent bg-gradient-to-r from-violet-400 to-purple-600 text-white shadow-[0_6px_16px_rgba(139,92,246,0.5)]')}
+              >
+                🏥 Interno
+              </button>
+              <button
+                type="button"
+                onClick={() => setServiceType('externo')}
+                className={segBtn(isExternal, 'border-transparent bg-gradient-to-r from-cyan-400 to-sky-600 text-white shadow-[0_6px_16px_rgba(6,182,212,0.5)]')}
+              >
+                🚑 Externo
+              </button>
+            </div>
+          </div>
+
+          {/* Seção exclusiva do serviço externo */}
+          {isExternal && (
+            <div className="space-y-1.5 rounded-2xl border-2 border-cyan-300/50 bg-cyan-400/10 p-3 animate-card-in">
+              <label className="text-[11px] font-extrabold uppercase tracking-wider text-cyan-200" htmlFor="externalPlace">
+                📍 Onde foi o serviço externo? <span className="text-red-400">*</span>
+              </label>
+              <input
+                id="externalPlace"
+                className="w-full rounded-xl border-2 border-cyan-300/40 bg-white/10 px-3 py-2.5 text-sm text-white placeholder:text-cyan-100/40 focus:border-cyan-300 focus:outline-none focus:ring-2 focus:ring-cyan-300/30"
+                placeholder="Ex: Hospital Vida Nova — contrato externo"
+                value={externalPlace}
+                onChange={(e) => setExternalPlace(e.target.value)}
+              />
+              <p className="text-[10px] font-semibold text-cyan-100/60">Aparece no card como 🚑 Externo e no filtro de externos.</p>
+            </div>
+          )}
+
+          {/* 3. Nº da OS */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="osNumber">🔢 Nº da OS (Effort / Arkmeds)</label>
+            <input id="osNumber" className={inputCls} placeholder="Ex: 48291 (opcional)" value={osNumber} onChange={(e) => setOsNumber(e.target.value)} />
+          </div>
+
+          {/* 4. Setor */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="sector">📍 Setor <span className="text-red-400">*</span></label>
+            <input id="sector" className={inputCls} placeholder="Ex: UTI Adulto" value={sector} onChange={(e) => setSector(e.target.value)} autoComplete="off" />
+            {pills(filteredSectors, setSector)}
+          </div>
+
+          {/* 5. Equipamento */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="equipment">🔧 Equipamento <span className="text-red-400">*</span></label>
+            <input id="equipment" className={inputCls} placeholder="Ex: Monitor Multiparâmetro" value={equipment} onChange={(e) => setEquipment(e.target.value)} autoComplete="off" />
+            {pills(filteredEquipments, setEquipment)}
+          </div>
+
+          {/* 6. Série / Patrimônio */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="serialNumber">🏷️ Série / Patrimônio</label>
+            <input
+              id="serialNumber"
+              className={`${inputCls} uppercase`}
+              placeholder="Ex: NS-2024-001"
+              value={serialNumber}
+              onChange={(e) => setSerialNumber(e.target.value.toUpperCase())}
+            />
+          </div>
+
+          {/* 7. Data, início e término */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="date">🗓️ Data</label>
+            <input id="date" type="date" className={inputCls} value={date} onChange={(e) => setDate(e.target.value)} />
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className={labelCls} htmlFor="time">⏰ Início</label>
+              <input id="time" type="time" className={inputCls} value={time} onChange={(e) => setTime(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <label className={labelCls} htmlFor="endTime">🏁 Término</label>
+              <input id="endTime" type="time" className={inputCls} value={endTime} onChange={(e) => setEndTime(e.target.value)} />
+            </div>
+          </div>
+          <div className="-mt-2">
+            {duration && duration !== '0min' ? (
+              <span className="inline-flex items-center rounded-full bg-emerald-400/20 border border-emerald-300/40 px-2.5 py-1 text-[11px] font-extrabold text-emerald-200">
+                ⏱️ Serviço de {duration}
+              </span>
+            ) : (
+              <span className="inline-flex items-center rounded-full bg-amber-400/15 border border-amber-300/30 px-2.5 py-1 text-[11px] font-bold text-amber-100/80">
+                🏁 Ajuste o horário de término ao concluir o serviço
+              </span>
+            )}
+          </div>
+
+          {/* 8. Descrição */}
+          <div className="space-y-1.5">
+            <label className={labelCls} htmlFor="description">📝 Descrição do Serviço</label>
+            <textarea
+              id="description"
+              rows={3}
+              className={`${inputCls} resize-none leading-relaxed`}
+              placeholder="O que foi feito (ou a peça pendente)? Conta aí…"
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+            />
+          </div>
+
+          {invalid && (
+            <p className="text-[11px] font-bold text-amber-200">
+              ⚠️ Para salvar, preencha {missingExternalPlace ? 'o local do serviço externo' : 'setor e equipamento'}
+              {missingExternalPlace && sector.trim() === '' ? ', além de setor e equipamento' : ''}.
+            </p>
+          )}
+
+          <div className="flex gap-2 pt-1">
+            <button
+              type="button"
+              onClick={onClose}
+              className="flex-1 rounded-2xl border-2 border-white/15 bg-white/[0.06] py-3 text-sm font-extrabold text-violet-100/80 hover:bg-white/10 transition active:scale-[0.98]"
+            >
+              ↩️ Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={invalid}
+              className={`flex-[2] rounded-2xl py-3 text-sm font-black text-white transition active:scale-[0.98] ${
+                invalid
+                  ? 'bg-white/10 text-white/40 cursor-not-allowed'
+                  : 'bg-gradient-to-r from-orange-500 via-pink-600 to-violet-600 shadow-[0_8px_20px_rgba(217,70,239,0.45)] hover:brightness-110'
+              }`}
+            >
+              {isEdit ? '💾 Salvar Alterações' : '🚀 Registrar Atendimento'}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  );
+}
