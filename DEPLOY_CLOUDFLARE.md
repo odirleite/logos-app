@@ -55,7 +55,16 @@ Após o deploy, o Wrangler imprime a URL da página (ex: `https://logos-app.<sub
    | Framework preset | Vite (ou "Nenhum") |
    | Comando de build | `npm run build` |
    | Diretório de distribuição | `dist` |
+   | Comando de deploy | **vazio/padrão do Pages** (não colocar o wrangler aqui) |
    | Variável de ambiente | `NODE_VERSION` = `18` (ou superior) |
+
+   > ⚠️ **Não** use `npx wrangler pages deploy …` como comando de build dentro do Pages:
+   > ele roda *dentro* do build do Cloudflare, o Wrangler tenta reconfigurar o
+   > `vite.config.ts` automaticamente e falha (ex.: *"The version of Vite used in
+   > the project cannot be automatically configured"* em Vite < 6 — este projeto
+   > já está no Vite 6). O comando `wrangler pages deploy` da seção 2 é para
+   > rodar **na sua máquina**, fora do build do Pages. Na integração Git, o
+   > próprio Pages publica a pasta `dist` após o `npm run build`.
 
 4. Salve e faça um `push` para o ramo de produção. O Pages construirá e implantará automaticamente a cada novo commit.
 
