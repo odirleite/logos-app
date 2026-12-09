@@ -135,6 +135,7 @@ export default function Reports({ entries, onToast }: ReportsProps) {
 
   const concluidos = inPeriod.filter((e) => e.status === 'concluido').length;
   const pendentes = inPeriod.filter((e) => e.status === 'aguardando_peca').length;
+  const disponibilidade = inPeriod.filter((e) => e.status === 'aguardando_disponibilidade').length;
   const externos = inPeriod.filter((e) => e.serviceType === 'externo').length;
   const tempoTotal = totalDurationMinutes(inPeriod);
   const comDuracao = entriesWithDuration(inPeriod);
@@ -173,6 +174,8 @@ export default function Reports({ entries, onToast }: ReportsProps) {
     { emoji: '🧰', label: 'Atendimentos', value: String(inPeriod.length) },
     { emoji: '✅', label: 'Concluídos', value: String(concluidos) },
     { emoji: '⏳', label: 'Aguardando peça', value: String(pendentes) },
+    { emoji: '🛏️', label: 'Ag. Disponibilidade', value: String(disponibilidade) },
+    { emoji: '📌', label: 'Pendentes (total)', value: String(pendentes + disponibilidade) },
     { emoji: '🚑', label: 'Externos', value: String(externos) },
     { emoji: '⏱️', label: 'Tempo em serviço', value: formatMinutesTotal(tempoTotal) },
     { emoji: '📈', label: 'Média por serviço', value: comDuracao > 0 ? formatMinutesTotal(tempoMedio) : '—' },
@@ -249,7 +252,8 @@ export default function Reports({ entries, onToast }: ReportsProps) {
             centerBottom="serviços"
             segments={[
               { label: 'Concluído', value: concluidos, color: '#1E40AF' },
-              { label: 'Aguardando Peça', value: pendentes, color: '#475569' },
+              { label: 'Aguardando Peça', value: pendentes, color: '#0F172A' },
+              { label: 'Ag. Disponibilidade', value: disponibilidade, color: '#475569' },
             ]}
           />
         </section>

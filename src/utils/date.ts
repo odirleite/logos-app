@@ -61,6 +61,30 @@ export function addDaysISO(iso: string, delta: number): string {
   return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}-${String(dt.getDate()).padStart(2, '0')}`;
 }
 
+/**
+ * Tempo decorrido desde a data/hora do registro até agora, em linguagem simples:
+ * "agora mesmo", "há 45min", "há 2h30min", "há 1 dia e 3h", "há 4 dias".
+ * Vazio se a data/hora forem inválidas; "agendado" se estiver no futuro.
+ */
+export function elapsedLabel(dateISO: string, timeHHmm: string, now: Date = new Date()): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dateISO)) return '';
+  const [y, m, d] = dateISO.split('-').map(Number);
+  const [hh, mm] = /^\d{2}:\d{2}$/.test(timeHHmm) ? timeHHmm.split(':').map(Number) : [0, 0];
+  const diffMin = Math.floor((now.getTime() - new Date(y, m - 1, d, hh, mm).getTime()) / 60000);
+  if (diffMin < 0) return 'agendado';
+  if (diffMin < 1) return 'agora mesmo';
+  if (diffMin < 60) return `há ${diffMin}min`;
+  const hours = Math.floor(diffMin / 60);
+  if (hours < 24) {
+    const rest = diffMin % 60;
+    return rest > 0 ? `há ${hours}h${rest}min` : `há ${hours}h`;
+  }
+  const days = Math.floor(hours / 24);
+  const restH = hours % 24;
+  const dayTxt = days === 1 ? 'há 1 dia' : `há ${days} dias`;
+  return restH > 0 ? `${dayTxt} e ${restH}h` : dayTxt;
+}
+
 /** Duração formatada: "45min", "1h", "1h30". Vazia quando não calculável. */
 export function formatDuration(start: string, end: string): string {
   const m = durationMinutes(start, end);

@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Plus } from 'lucide-react';
-import type { Entry, EntryFilter } from './types';
+import type { Entry, EntryFilter, EntryStatus } from './types';
 import { loadEntries, saveEntries, normalizeEntry } from './storage';
 import { usePersistence } from './hooks/usePersistence';
 import { nowISO, formatDateBr, formatDuration } from './utils/date';
@@ -12,9 +12,10 @@ import EntryForm, { type EntryFormValues } from './components/EntryForm';
 import BackupDrawer from './components/BackupDrawer';
 import Reports from './components/Reports';
 import InstallBanner from './components/InstallBanner';
+import AvailabilitySection from './components/AvailabilitySection';
 import Toast from './components/Toast';
 
-type View = 'registros' | 'relatorios';
+type View = 'registros' | 'disponibilidade' | 'relatorios';
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>(() => loadEntries());
@@ -46,6 +47,7 @@ export default function App() {
   }, []);
 
   const pendingCount = entries.filter((e) => e.status === 'aguardando_peca').length;
+  const availabilityCount = entries.filter((e) => e.status === 'aguardando_disponibilidade').length;
   const externalCount = entries.filter((e) => e.serviceType === 'externo').length;
   const today = nowISO();
   const todayEntries = entries.filter((e) => e.date === today);
@@ -66,6 +68,7 @@ export default function App() {
       );
     }
     if (filter === 'pendentes') list = list.filter((e) => e.status === 'aguardando_peca');
+    if (filter === 'disponibilidade') list = list.filter((e) => e.status === 'aguardando_disponibilidade');
     if (filter === 'externos') list = list.filter((e) => e.serviceType === 'externo');
     return [...list].sort((a, b) => b.createdAt - a.createdAt);
   }, [entries, search, filter]);
@@ -110,6 +113,19 @@ export default function App() {
     setEntries((prev) => prev.filter((e) => e.id !== id));
     setConfirmDeleteId(null);
   }, []);
+
+  // Atalhos da seção de monitoramento: libera a OS sem abrir o formulário.
+  const handleSetStatus = useCallback(
+    (id: string, status: EntryStatus) => {
+      setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
+      showToast(
+        status === 'concluido'
+          ? '✅ Setor liberou — atendimento concluído!'
+          : '⏳ Movido para aguardando peça'
+      );
+    },
+    [showToast]
+  );
 
   const openNew = useCallback(() => {
     setEditingId(null);
@@ -212,6 +228,7 @@ export default function App() {
         filter={filter}
         onFilterChange={setFilter}
         pendingCount={pendingCount}
+        availabilityCount={availabilityCount}
         externalCount={externalCount}
         persistStatus={persistStatus}
         onBackupOpen={() => setBackupOpen(true)}
@@ -223,7 +240,7 @@ export default function App() {
       <nav className="mx-auto flex w-full max-w-md gap-2 px-4 pt-3" aria-label="Seções do aplicativo">
         <button
           onClick={() => setView('registros')}
-          className={`flex-1 rounded-full py-3 text-sm font-black border-2 transition active:scale-95 ${
+          className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'registros'
               ? 'border-transparent bg-[#0F172A] text-white shadow-[0_8px_18px_rgba(15,23,42,0.35)]'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
@@ -232,8 +249,18 @@ export default function App() {
           📋 Registros
         </button>
         <button
+          onClick={() => setView('disponibilidade')}
+          className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
+            view === 'disponibilidade'
+              ? 'border-transparent bg-[#475569] text-white shadow-[0_8px_18px_rgba(71,85,105,0.45)]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
+          }`}
+        >
+          🛏️ Ag. Setor {availabilityCount > 0 ? `(${availabilityCount})` : ''}
+        </button>
+        <button
           onClick={() => setView('relatorios')}
-          className={`flex-1 rounded-full py-3 text-sm font-black border-2 transition active:scale-95 ${
+          className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'relatorios'
               ? 'border-transparent bg-[#1E40AF] text-white shadow-[0_8px_18px_rgba(30,64,175,0.4)]'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
@@ -257,13 +284,28 @@ export default function App() {
             confirmId={confirmDeleteId}
             onNew={openNew}
           />
+        ) : view === 'disponibilidade' ? (
+          <AvailabilitySection
+            entries={entries}
+            onEdit={(entry) => {
+              setEditingId(entry.id);
+              setOpenForm(true);
+            }}
+            onRequestDelete={handleRequestDelete}
+            onConfirmDelete={handleConfirmDelete}
+            onCopy={copyOs}
+            confirmId={confirmDeleteId}
+            onConclude={(entry) => handleSetStatus(entry.id, 'concluido')}
+            onAwaitPart={(entry) => handleSetStatus(entry.id, 'aguardando_peca')}
+            onToast={showToast}
+          />
         ) : (
           <Reports entries={entries} onToast={showToast} />
         )}
       </main>
 
       {/* FAB "+ Novo Registro" — gradiente vibrante e pulso suave: impossível ignorar 🚀 */}
-      {view === 'registros' && (
+      {view !== 'relatorios' && (
       <button
         className="animate-fab fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] text-white text-base font-black shadow-[0_14px_30px_rgba(30,64,175,0.45)] ring-2 ring-white/80 hover:brightness-125 active:scale-90 transition"
         onClick={openNew}

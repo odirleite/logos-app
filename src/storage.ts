@@ -11,7 +11,10 @@ export function normalizeEntry(raw: Partial<Entry> & Record<string, unknown>): E
   return {
     id: str(raw.id),
     osNumber: str(raw.osNumber),
-    status: raw.status === 'aguardando_peca' ? 'aguardando_peca' : 'concluido',
+    status:
+      raw.status === 'aguardando_peca' || raw.status === 'aguardando_disponibilidade'
+        ? raw.status
+        : 'concluido',
     serviceType: raw.serviceType === 'externo' ? 'externo' : 'interno',
     externalPlace: str(raw.externalPlace),
     date: str(raw.date),

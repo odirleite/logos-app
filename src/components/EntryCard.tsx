@@ -10,10 +10,16 @@ interface EntryCardProps {
   onConfirmDelete: (id: string) => void;
   onCopy: (entry: Entry) => void;
   confirmId: string | null;
+  /** Chip opcional de tempo de espera (ex.: seção de monitoramento) */
+  ageLabel?: string;
+  /** Atalhos rápidos opcionais (ex.: liberar setor na seção de monitoramento) */
+  onConclude?: (entry: Entry) => void;
+  onAwaitPart?: (entry: Entry) => void;
 }
 
-export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId }: EntryCardProps) {
+export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart }: EntryCardProps) {
   const isPending = entry.status === 'aguardando_peca';
+  const isAvailability = entry.status === 'aguardando_disponibilidade';
   const isExternal = entry.serviceType === 'externo';
   const confirmando = confirmId === entry.id;
   const [copied, setCopied] = useState(false);
@@ -28,7 +34,11 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
   return (
     <div
       className={`animate-card-in relative overflow-hidden rounded-3xl border-2 bg-white p-3.5 pl-4 shadow-[0_6px_18px_rgba(15,23,42,0.08)] ${
-        isPending ? 'border-[#475569] border-l-8 border-l-[#0F172A]' : 'border-[#E2E8F0] border-l-8 border-l-[#1E40AF]'
+        isPending
+          ? 'border-[#475569] border-l-8 border-l-[#0F172A]'
+          : isAvailability
+            ? 'border-[#475569]/70 border-l-8 border-l-dashed border-l-[#475569]'
+            : 'border-[#E2E8F0] border-l-8 border-l-[#1E40AF]'
       }`}
     >
       {/* Linha superior: horário (início→término) • setor */}
@@ -47,6 +57,11 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
             ⏱️ {duration}
           </span>
         )}
+        {ageLabel && (
+          <span className="inline-flex items-center rounded-full bg-[#E2E8F0] border-2 border-[#475569]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#0F172A]">
+            ⏰ {ageLabel}
+          </span>
+        )}
         <span className="min-w-0 truncate text-xs font-bold text-[#475569]">📍 {entry.sector}</span>
       </div>
 
@@ -60,6 +75,11 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
         {isPending && (
           <span className="inline-flex items-center rounded-full bg-[#0F172A] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(15,23,42,0.35)]">
             ⏳ Aguardando Peça
+          </span>
+        )}
+        {isAvailability && (
+          <span className="inline-flex items-center rounded-full bg-[#475569] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(71,85,105,0.4)]">
+            🛏️ Ag. Disponibilidade Setor
           </span>
         )}
         {entry.osNumber && (
@@ -80,6 +100,28 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
       </div>
 
       <div className="mt-1 text-sm text-[#475569] break-words leading-snug">{entry.description || '—'}</div>
+
+      {/* Atalhos rápidos (seção de monitoramento) */}
+      {(onConclude || onAwaitPart) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {onConclude && (
+            <button
+              onClick={() => onConclude(entry)}
+              className="flex-1 min-w-[150px] rounded-xl border-2 border-[#1E40AF] bg-white px-2.5 py-2 text-[11px] font-black text-[#1E40AF] hover:bg-[#1E40AF] hover:text-white active:scale-[0.98] transition"
+            >
+              ✅ Setor liberou — Concluir
+            </button>
+          )}
+          {onAwaitPart && (
+            <button
+              onClick={() => onAwaitPart(entry)}
+              className="flex-1 min-w-[150px] rounded-xl border-2 border-[#0F172A] bg-white px-2.5 py-2 text-[11px] font-black text-[#0F172A] hover:bg-[#0F172A] hover:text-white active:scale-[0.98] transition"
+            >
+              ⏳ Virou aguardando peça
+            </button>
+          )}
+        </div>
+      )}
 
       {/* Ações */}
       <div className="mt-3 flex flex-wrap items-center gap-2">

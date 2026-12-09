@@ -1,9 +1,9 @@
-export type EntryStatus = 'concluido' | 'aguardando_peca';
+export type EntryStatus = 'concluido' | 'aguardando_peca' | 'aguardando_disponibilidade';
 
 /** Interno = dentro da própria unidade · Externo = serviço fora (outro hospital/empresa/cliente). */
 export type ServiceType = 'interno' | 'externo';
 
-export type EntryFilter = 'todos' | 'pendentes' | 'externos';
+export type EntryFilter = 'todos' | 'pendentes' | 'disponibilidade' | 'externos';
 
 export interface Entry {
   id: string;
@@ -27,6 +27,7 @@ export interface Entry {
 export const STATUS_LABEL: Record<EntryStatus, string> = {
   concluido: 'Concluído',
   aguardando_peca: 'Aguardando Peça',
+  aguardando_disponibilidade: 'Ag. Disponibilidade Setor',
 };
 
 export const SERVICE_TYPE_LABEL: Record<ServiceType, string> = {

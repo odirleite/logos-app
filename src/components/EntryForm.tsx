@@ -164,6 +164,18 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 ⏳ Aguardando Peça
               </button>
             </div>
+            <button
+              type="button"
+              onClick={() => setStatus('aguardando_disponibilidade')}
+              className={`${segBtn(status === 'aguardando_disponibilidade', 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')} w-full`}
+            >
+              🛏️ Ag. Disponibilidade Setor
+            </button>
+            {status === 'aguardando_disponibilidade' && (
+              <p className="text-[11px] font-semibold text-[#475569] animate-card-in">
+                🛏️ Para equipamentos em leito de isolamento ou setor indisponível — ficam na seção de monitoramento, sem sumir da sua lista.
+              </p>
+            )}
           </div>
 
           {/* 2. Tipo de serviço: Interno x Externo */}

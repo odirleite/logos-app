@@ -9,6 +9,7 @@ interface HeaderProps {
   filter: EntryFilter;
   onFilterChange: (v: EntryFilter) => void;
   pendingCount: number;
+  availabilityCount: number;
   externalCount: number;
   persistStatus: PersistStatus;
   onBackupOpen: () => void;
@@ -21,6 +22,7 @@ export default function Header({
   filter,
   onFilterChange,
   pendingCount,
+  availabilityCount,
   externalCount,
   persistStatus,
   onBackupOpen,
@@ -80,9 +82,15 @@ export default function Header({
           </button>
           <button
             onClick={() => onFilterChange('pendentes')}
-            className={pill(filter === 'pendentes', 'border-[#E2E8F0] bg-[#475569] text-white shadow-[0_4px_12px_rgba(71,85,105,0.6)]')}
+            className={pill(filter === 'pendentes', 'border-[#E2E8F0] bg-[#0F172A] text-white shadow-[0_4px_12px_rgba(15,23,42,0.6)]')}
           >
             ⏳ Aguardando Peça ({pendingCount})
+          </button>
+          <button
+            onClick={() => onFilterChange('disponibilidade')}
+            className={pill(filter === 'disponibilidade', 'border-[#E2E8F0] bg-[#475569] text-white shadow-[0_4px_12px_rgba(71,85,105,0.6)]')}
+          >
+            🛏️ Ag. Disponibilidade ({availabilityCount})
           </button>
           <button
             onClick={() => onFilterChange('externos')}

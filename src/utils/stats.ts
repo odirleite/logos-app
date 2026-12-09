@@ -1,5 +1,5 @@
 import type { Entry } from '../types';
-import { nowISO, addDaysISO, formatDateBr, durationMinutes } from './date';
+import { nowISO, addDaysISO, formatDateBr, durationMinutes, elapsedLabel } from './date';
 
 export type ReportPeriod = 'semana' | 'mes' | 'tudo';
 
@@ -84,6 +84,7 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
   const total = entries.length;
   const concluidos = entries.filter((e) => e.status === 'concluido').length;
   const pendentes = entries.filter((e) => e.status === 'aguardando_peca');
+  const disponibilidade = entries.filter((e) => e.status === 'aguardando_disponibilidade');
   const externos = entries.filter((e) => e.serviceType === 'externo');
   const tempoMin = totalDurationMinutes(entries);
   const pct = total > 0 ? Math.round((concluidos / total) * 100) : 0;
@@ -94,6 +95,7 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
     `🧰 Total: ${total} atendimento(s)`,
     `✅ Concluídos: ${concluidos} (${pct}%)`,
     `⏳ Aguardando peça: ${pendentes.length}`,
+    `🛏️ Ag. disponibilidade do setor: ${disponibilidade.length}`,
     `🚑 Externos: ${externos.length}`,
     `⏱️ Tempo em serviço: ${formatMinutesTotal(tempoMin)}`,
   ];
@@ -119,6 +121,35 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
     }
   }
 
+  if (disponibilidade.length > 0) {
+    linhas.push('', '🛏️ Ag. Disponibilidade do Setor:');
+    for (const e of disponibilidade) {
+      const tipo = e.serviceType === 'externo' ? ` | 🚑 ${e.externalPlace || 'Externo'}` : '';
+      linhas.push(`- ${formatDateBr(e.date)} ${e.time} | ${e.sector} | ${e.equipment} | OS: ${e.osNumber || 'S/N'} | NS: ${e.serialNumber || 'N/I'}${tipo} | ${e.description}`);
+    }
+  }
+
+  return linhas.join('\n');
+}
+
+/** OS com status "aguardando_disponibilidade", da mais antiga para a mais recente (ordem de monitoramento). */
+export function availabilityEntries(entries: Entry[]): Entry[] {
+  return entries
+    .filter((e) => e.status === 'aguardando_disponibilidade')
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`) || a.createdAt - b.createdAt);
+}
+
+/** Lista copiável de monitoramento: equipamentos parados aguardando disponibilidade do setor. */
+export function buildAvailabilityText(entries: Entry[], now: Date = new Date()): string {
+  const lista = availabilityEntries(entries);
+  const linhas = [`*LogOS — Ag. Disponibilidade do Setor (${lista.length})*`];
+  for (const e of lista) {
+    const espera = elapsedLabel(e.date, e.time, now);
+    const tipo = e.serviceType === 'externo' ? ` | 🚑 ${e.externalPlace || 'Externo'}` : '';
+    linhas.push(
+      `- OS: ${e.osNumber || 'S/N'} | ${formatDateBr(e.date)} ${e.time}${espera ? ` (${espera})` : ''} | ${e.sector} | ${e.equipment} | NS: ${e.serialNumber || 'N/I'}${tipo} | ${e.description}`
+    );
+  }
   return linhas.join('\n');
 }
 
@@ -137,7 +168,7 @@ export function entriesToCsv(entries: Entry[]): string {
       e.time,
       e.endTime,
       dur,
-      e.status === 'concluido' ? 'Concluído' : 'Aguardando Peça',
+      e.status === 'concluido' ? 'Concluído' : e.status === 'aguardando_peca' ? 'Aguardando Peça' : 'Ag. Disponibilidade Setor',
       e.serviceType === 'externo' ? 'Externo' : 'Interno',
       e.serviceType === 'externo' ? e.externalPlace : '',
       e.osNumber,
