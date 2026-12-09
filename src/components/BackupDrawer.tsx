@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
 import type { Entry } from '../types';
+import pkg from '../../package.json';
 
 interface BackupDrawerProps {
   open: boolean;
@@ -69,6 +70,9 @@ export default function BackupDrawer({ open, onClose, onCopyToday, onCopyPending
         <p className="mt-4 text-[11px] font-semibold text-[#475569] leading-relaxed">
           ☀️ O resumo e ⏳ as pendências são copiados em texto pronto para colar no WhatsApp ou relatório de turno
           (já incluem horário de término e 🚑 serviços externos). 💾 O backup valida o schema e mescla por ID sem duplicar.
+        </p>
+        <p className="mt-3 text-center text-[10px] font-bold text-[#475569]/60">
+          LogOS v{pkg.version} 📱 — se o visual parecer antigo, feche o app por completo e abra de novo.
         </p>
       </div>
     </div>
