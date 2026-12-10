@@ -37,7 +37,7 @@ export default function App() {
   // Persistência reativa imediata no localStorage (chave versionada)
   useEffect(() => {
     const ok = saveEntries(entries);
-    if (!ok) setToast('Sem espaço de armazenamento disponível (quota excedida).');
+    if (!ok) setToast('💾 Sem espaço no aparelho — exporte um backup e remova fotos antigas.');
   }, [entries]);
 
   const showToast = useCallback((msg: string) => {

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Check } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import type { Entry } from '../types';
 import { CARD_COLORS } from '../types';
 import { formatDuration } from '../utils/date';
@@ -26,6 +26,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
   const customColor = entry.cardColor ? CARD_COLORS[entry.cardColor] : null;
   const confirmando = confirmId === entry.id;
   const [copied, setCopied] = useState(false);
+  const [zoomed, setZoomed] = useState(false);
   const duration = formatDuration(entry.time, entry.endTime);
 
   const handleCopy = () => {
@@ -35,6 +36,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
   };
 
   return (
+    <>
     <div
       style={
         customColor
@@ -57,7 +59,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
     >
       {/* Linha superior: horário (início→término) • setor */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="inline-flex items-center rounded-full bg-[#E2E8F0] px-2.5 py-1 text-[11px] font-black text-[#0F172A]">
+        <span className="inline-flex items-center rounded-full bg-[#E2E8F0] px-3 py-1.5 text-sm font-black text-[#0F172A]">
           🕘 {entry.time}
           {entry.endTime ? (
             <>
@@ -67,59 +69,77 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
           ) : null}
         </span>
         {duration && duration !== '0min' && (
-          <span className="inline-flex items-center rounded-full bg-[#F8FAFC] border-2 border-[#1E40AF]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#1E40AF]">
+          <span className="inline-flex items-center rounded-full bg-[#F8FAFC] border-2 border-[#1E40AF]/40 px-2.5 py-1 text-xs font-extrabold text-[#1E40AF]">
             ⏱️ {duration}
           </span>
         )}
         {ageLabel && (
-          <span className="inline-flex items-center rounded-full bg-[#E2E8F0] border-2 border-[#475569]/40 px-2 py-0.5 text-[10px] font-extrabold text-[#0F172A]">
+          <span className="inline-flex items-center rounded-full bg-[#E2E8F0] border-2 border-[#475569]/40 px-2.5 py-1 text-xs font-extrabold text-[#0F172A]">
             ⏰ {ageLabel}
           </span>
         )}
-        <span className="min-w-0 truncate text-xs font-bold text-[#475569]">📍 {entry.sector}</span>
+        <span className="min-w-0 truncate text-sm font-bold uppercase text-[#475569]">📍 {entry.sector}</span>
       </div>
 
       {/* Badges: pendência / externo / OS */}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {isExternalStatus ? (
-          <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
+          <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
             🚑 Serviço Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
           </span>
         ) : (
           isExternal && (
-            <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
+            <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
               🚑 Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
             </span>
           )
         )}
         {isPending && (
-          <span className="inline-flex items-center rounded-full bg-[#0F172A] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(15,23,42,0.35)]">
+          <span className="inline-flex items-center rounded-full bg-[#0F172A] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(15,23,42,0.35)]">
             ⏳ Aguardando Peça
           </span>
         )}
         {isAvailability && (
-          <span className="inline-flex items-center rounded-full bg-[#475569] px-2.5 py-1 text-[10px] font-black text-white shadow-[0_4px_10px_rgba(71,85,105,0.4)]">
+          <span className="inline-flex items-center rounded-full bg-[#475569] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(71,85,105,0.4)]">
             🛏️ Ag. Disponibilidade Setor
           </span>
         )}
         {entry.osNumber && (
-          <span className="inline-flex items-center rounded-full border-2 border-[#1E40AF] bg-white px-2.5 py-0.5 text-[10px] font-black text-[#1E40AF]">
+          <span className="inline-flex items-center rounded-full border-2 border-[#1E40AF] bg-white px-3 py-1 text-[13px] font-black uppercase text-[#1E40AF]">
             🔢 OS #{entry.osNumber}
           </span>
         )}
       </div>
 
       {/* Equipamento + série */}
-      <div className="mt-2 text-[17px] font-black leading-snug text-[#0F172A] break-words">
+      <div className="mt-2 text-[17px] font-black uppercase leading-snug text-[#0F172A] break-words">
         🔧 {entry.equipment}
         {entry.serialNumber && (
-          <span className="ml-2 inline-flex align-middle items-center rounded-full border border-[#475569]/50 bg-[#F8FAFC] px-2 py-0.5 text-[10px] font-extrabold text-[#475569] whitespace-nowrap">
+          <span className="ml-2 inline-flex align-middle items-center rounded-full border-2 border-[#475569]/50 bg-[#F8FAFC] px-2.5 py-1 text-[13px] font-extrabold uppercase text-[#475569] whitespace-nowrap">
             🏷️ NS: {entry.serialNumber}
           </span>
         )}
       </div>
 
-      <div className="mt-1 text-sm text-[#475569] break-words leading-snug">{entry.description || '—'}</div>
+      <div className="mt-1 text-sm uppercase text-[#475569] break-words leading-snug">{entry.description || '—'}</div>
+
+      {/* Foto da etiqueta (toque para ampliar) */}
+      {entry.photo && (
+        <button
+          type="button"
+          onClick={() => setZoomed(true)}
+          className="mt-2 block w-full cursor-zoom-in active:scale-[0.99] transition"
+          aria-label="Ampliar foto da etiqueta"
+        >
+          <img
+            src={entry.photo}
+            alt="📸 Foto da etiqueta (série/patrimônio)"
+            loading="lazy"
+            className="max-h-48 w-full rounded-2xl border-2 border-[#E2E8F0] bg-white object-contain"
+          />
+          <span className="mt-1 block text-[10px] font-bold text-[#475569]">🏷️ Etiqueta — toque para ampliar 🔍</span>
+        </button>
+      )}
 
       {/* Atalhos rápidos (seção de monitoramento) */}
       {(onConclude || onAwaitPart) && (
@@ -182,5 +202,34 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
         )}
       </div>
     </div>
+
+    {/* Lightbox da foto da etiqueta */}
+    {zoomed && entry.photo && (
+      <div
+        className="fixed inset-0 z-[80] flex items-center justify-center bg-[#0F172A]/92 p-4"
+        onClick={() => setZoomed(false)}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Foto da etiqueta ampliada"
+      >
+        <button
+          type="button"
+          onClick={() => setZoomed(false)}
+          className="absolute right-4 top-4 rounded-full bg-white p-2 text-[#0F172A] shadow-lg active:scale-90 transition"
+          aria-label="Fechar foto"
+        >
+          <X size={20} />
+        </button>
+        <img
+          src={entry.photo}
+          alt="📸 Foto da etiqueta (série/patrimônio) ampliada"
+          className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
+        />
+        <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-black text-[#0F172A]">
+          🏷️ {entry.serialNumber ? `NS: ${entry.serialNumber} · ` : ''}{entry.equipment}
+        </span>
+      </div>
+    )}
+    </>
   );
 }

@@ -30,6 +30,12 @@ export function normalizeEntry(raw: Partial<Entry> & Record<string, unknown>): E
     cardColor: (Object.keys(CARD_COLORS) as CardColorKey[]).includes(raw.cardColor as CardColorKey)
       ? (raw.cardColor as CardColorKey)
       : '',
+    photo:
+      typeof raw.photo === 'string' &&
+      /^data:image\/(jpeg|png|webp);base64,/.test(raw.photo) &&
+      raw.photo.length < 2_000_000
+        ? raw.photo
+        : '',
     createdAt: typeof raw.createdAt === 'number' ? raw.createdAt : Date.now(),
   };
 }

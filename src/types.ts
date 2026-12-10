@@ -37,6 +37,8 @@ export interface Entry {
   description: string;
   /** Cor do card escolhida pelo técnico ('' = automática pelo status) */
   cardColor: CardColorKey | '';
+  /** Foto da etiqueta (série/patrimônio) comprimida em dataURL JPEG ('': sem foto) */
+  photo: string;
   createdAt: number;
 }
 

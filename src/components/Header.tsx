@@ -56,10 +56,10 @@ export default function Header({
         <div className="relative mb-3">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#1E40AF] size-5 shrink-0" />
           <input
-            className="w-full pl-11 pr-10 py-3 rounded-full border-2 border-white bg-white text-[#0F172A] text-sm placeholder:text-[#475569]/70 focus:border-[#1E40AF] focus:outline-none focus:ring-4 focus:ring-[#1E40AF]/30"
+            className="w-full pl-11 pr-10 py-3 rounded-full border-2 border-white bg-white text-[#0F172A] text-sm uppercase placeholder:text-[#475569]/70 focus:border-[#1E40AF] focus:outline-none focus:ring-4 focus:ring-[#1E40AF]/30"
             placeholder="🔎 Buscar OS, setor, equipamento, série…"
             value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
+            onChange={(e) => onSearchChange(e.target.value.toUpperCase())}
           />
           {search && (
             <button

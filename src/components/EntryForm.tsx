@@ -3,6 +3,7 @@ import { X, Check } from 'lucide-react';
 import type { Entry, EntryStatus, ServiceType, CardColorKey } from '../types';
 import { CARD_COLORS } from '../types';
 import { nowISO, nowTime, formatDuration } from '../utils/date';
+import { compressPhoto } from '../utils/photo';
 
 export interface EntryFormValues {
   osNumber: string;
@@ -17,6 +18,7 @@ export interface EntryFormValues {
   serialNumber: string;
   description: string;
   cardColor: CardColorKey | '';
+  photo: string;
 }
 
 interface EntryFormProps {
@@ -38,7 +40,7 @@ function topOptions(entries: Entry[], field: 'sector' | 'equipment'): string[] {
 }
 
 const inputCls =
-  'w-full py-2.5 px-3 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] text-sm placeholder:text-[#475569]/60 focus:border-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/25';
+  'w-full py-2.5 px-3 rounded-xl border-2 border-[#E2E8F0] bg-[#F8FAFC] text-[#0F172A] text-sm uppercase placeholder:text-[#475569]/60 focus:border-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/25';
 const labelCls = 'text-[11px] font-extrabold text-[#475569] uppercase tracking-wider';
 
 export default function EntryForm({ open, onClose, onSave, entry, entries }: EntryFormProps) {
@@ -54,6 +56,9 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
   const [endTime, setEndTime] = useState(nowTime());
   const [description, setDescription] = useState('');
   const [cardColor, setCardColor] = useState<CardColorKey | ''>('');
+  const [photo, setPhoto] = useState('');
+  const [photoBusy, setPhotoBusy] = useState(false);
+  const [photoError, setPhotoError] = useState('');
 
   // Sincroniza ao (re)abrir: edição usa os dados do registro; "Novo" usa
   // data/hora locais do momento da abertura (início e término já preenchidos).
@@ -72,6 +77,8 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
     setEndTime(entry?.endTime || nowTime());
     setDescription(entry?.description ?? '');
     setCardColor(entry?.cardColor ?? '');
+    setPhoto(entry?.photo ?? '');
+    setPhotoError('');
   }, [open, entry?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const isEdit = entry !== null;
@@ -91,28 +98,45 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
   const duration = formatDuration(time, endTime);
   const missingExternalPlace = isExternal && externalPlace.trim() === '';
-  const invalid = sector.trim() === '' || equipment.trim() === '' || missingExternalPlace;
+  const invalid = sector.trim() === '' || equipment.trim() === '' || missingExternalPlace || photoBusy;
+
+  const handlePhoto = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setPhotoBusy(true);
+    setPhotoError('');
+    try {
+      setPhoto(await compressPhoto(file));
+    } catch {
+      setPhotoError('😕 Não consegui usar essa imagem — tente outra foto.');
+    } finally {
+      setPhotoBusy(false);
+    }
+  }, []);
 
   const handleSubmit = useCallback(
     (e: React.FormEvent) => {
       e.preventDefault();
       if (invalid) return;
       onSave({
-        osNumber: osNumber.trim(),
+        // Todos os textos salvos em CAIXA ALTA, conforme padrão do LogOS
+        osNumber: osNumber.trim().toUpperCase(),
         status,
         serviceType: isExternal ? 'externo' : serviceType,
-        externalPlace: isExternal ? externalPlace.trim() : '',
+        externalPlace: isExternal ? externalPlace.trim().toUpperCase() : '',
         date,
         time,
         endTime,
-        sector: sector.trim(),
-        equipment: equipment.trim(),
+        sector: sector.trim().toUpperCase(),
+        equipment: equipment.trim().toUpperCase(),
         serialNumber: serialNumber.trim().toUpperCase(),
-        description: description.trim(),
+        description: description.trim().toUpperCase(),
         cardColor,
+        photo,
       });
     },
-    [osNumber, status, serviceType, isExternal, externalPlace, date, time, endTime, sector, equipment, serialNumber, description, cardColor, invalid, onSave]
+    [osNumber, status, serviceType, isExternal, externalPlace, date, time, endTime, sector, equipment, serialNumber, description, cardColor, photo, invalid, onSave]
   );
 
   if (!open) return null;
@@ -235,7 +259,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 className="w-full rounded-xl border-2 border-[#1E40AF]/30 bg-white px-3 py-2.5 text-sm text-[#0F172A] placeholder:text-[#475569]/60 focus:border-[#1E40AF] focus:outline-none focus:ring-2 focus:ring-[#1E40AF]/25"
                 placeholder="Ex: Hospital Vida Nova — contrato externo"
                 value={externalPlace}
-                onChange={(e) => setExternalPlace(e.target.value)}
+                onChange={(e) => setExternalPlace(e.target.value.toUpperCase())}
               />
               <p className="text-[10px] font-semibold text-[#475569]">Aparece no card como 🚑 Externo e no filtro de externos.</p>
             </div>
@@ -244,21 +268,21 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
           {/* 3. Nº da OS */}
           <div className="space-y-1.5">
             <label className={labelCls} htmlFor="osNumber">🔢 Nº da OS (Effort / Arkmeds)</label>
-            <input id="osNumber" className={inputCls} placeholder="Ex: 48291 (opcional)" value={osNumber} onChange={(e) => setOsNumber(e.target.value)} />
+            <input id="osNumber" className={inputCls} placeholder="Ex: 48291 (opcional)" value={osNumber} onChange={(e) => setOsNumber(e.target.value.toUpperCase())} />
           </div>
 
           {/* 4. Setor */}
           <div className="space-y-1.5">
             <label className={labelCls} htmlFor="sector">📍 Setor <span className="text-[#1E40AF]">*</span></label>
-            <input id="sector" className={inputCls} placeholder="Ex: UTI Adulto" value={sector} onChange={(e) => setSector(e.target.value)} autoComplete="off" />
-            {pills(filteredSectors, setSector)}
+            <input id="sector" className={inputCls} placeholder="Ex: UTI Adulto" value={sector} onChange={(e) => setSector(e.target.value.toUpperCase())} autoComplete="off" />
+            {pills(filteredSectors, (v) => setSector(v.toUpperCase()))}
           </div>
 
           {/* 5. Equipamento */}
           <div className="space-y-1.5">
             <label className={labelCls} htmlFor="equipment">🔧 Equipamento <span className="text-[#1E40AF]">*</span></label>
-            <input id="equipment" className={inputCls} placeholder="Ex: Monitor Multiparâmetro" value={equipment} onChange={(e) => setEquipment(e.target.value)} autoComplete="off" />
-            {pills(filteredEquipments, setEquipment)}
+            <input id="equipment" className={inputCls} placeholder="Ex: Monitor Multiparâmetro" value={equipment} onChange={(e) => setEquipment(e.target.value.toUpperCase())} autoComplete="off" />
+            {pills(filteredEquipments, (v) => setEquipment(v.toUpperCase()))}
           </div>
 
           {/* 6. Série / Patrimônio */}
@@ -309,11 +333,56 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               className={`${inputCls} resize-none leading-relaxed`}
               placeholder="O que foi feito (ou a peça pendente)? Conta aí…"
               value={description}
-              onChange={(e) => setDescription(e.target.value)}
+              onChange={(e) => setDescription(e.target.value.toUpperCase())}
             />
           </div>
 
-          {/* 9. Cor do card */}
+          {/* 9. Foto da etiqueta (série/patrimônio) */}
+          <div className="space-y-1.5">
+            <span className={labelCls}>📸 Foto da etiqueta <span className="normal-case text-[#475569]/70">(série/patrimônio)</span></span>
+            {photo ? (
+              <div className="relative animate-card-in">
+                <img
+                  src={photo}
+                  alt="Foto da etiqueta do equipamento"
+                  className="max-h-44 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] object-contain"
+                />
+                <button
+                  type="button"
+                  onClick={() => setPhoto('')}
+                  className="absolute right-2 top-2 rounded-full bg-[#0F172A] p-2 text-white shadow-[0_4px_10px_rgba(15,23,42,0.4)] active:scale-90 transition"
+                  aria-label="Remover foto"
+                >
+                  <X size={16} />
+                </button>
+                <span className="absolute bottom-2 left-2 rounded-full bg-[#0F172A]/85 px-2.5 py-1 text-[10px] font-black text-white">
+                  🏷️ Etiqueta anexada
+                </span>
+              </div>
+            ) : (
+              <label
+                htmlFor="photoInput"
+                className={`flex items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#1E40AF]/50 bg-[#1E40AF]/5 py-4 text-sm font-black text-[#1E40AF] transition active:scale-[0.99] ${photoBusy ? 'opacity-50 pointer-events-none' : 'cursor-pointer hover:bg-[#1E40AF]/10'}`}
+              >
+                {photoBusy ? '⏳ Otimizando foto…' : '📷 Tirar foto ou escolher da galeria'}
+                <input
+                  id="photoInput"
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  className="sr-only"
+                  disabled={photoBusy}
+                  onChange={handlePhoto}
+                />
+              </label>
+            )}
+            {photoError && <p className="text-[11px] font-bold text-[#475569]">{photoError}</p>}
+            <p className="text-[10px] font-semibold text-[#475569]">
+              Foto da etiqueta com o número de série/patrimônio, salva comprimida no aparelho junto da OS 📸
+            </p>
+          </div>
+
+          {/* 10. Cor do card */}
           <div className="space-y-1.5">
             <label className={labelCls}>🎨 Cor do card</label>
             <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
