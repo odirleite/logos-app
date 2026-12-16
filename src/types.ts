@@ -5,6 +5,26 @@ export type ServiceType = 'interno' | 'externo';
 
 export type EntryFilter = 'todos' | 'pendentes' | 'disponibilidade' | 'externos';
 
+/** Uma foto anexada a uma anotação, com sua breve descrição. */
+export interface NotePhoto {
+  id: string;
+  /** dataURL JPEG comprimido */
+  photo: string;
+  /** Breve descrição da foto (CAIXA ALTA) */
+  caption: string;
+}
+
+/** Anotação livre com fotos (ex.: vistoria, antes/depois, evidências). */
+export interface Note {
+  id: string;
+  /** Título opcional (CAIXA ALTA); vazio = usa a data como título */
+  title: string;
+  /** YYYY-MM-DD de criação */
+  date: string;
+  photos: NotePhoto[];
+  createdAt: number;
+}
+
 /** Cor personalizada do card ('' = automático, segue a cor do status). */
 export type CardColorKey = 'azul' | 'verde' | 'vermelho' | 'amarelo' | 'laranja' | 'roxo' | 'rosa' | 'grafite';
 

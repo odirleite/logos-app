@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Plus } from 'lucide-react';
-import type { Entry, EntryFilter, EntryStatus } from './types';
-import { loadEntries, saveEntries, normalizeEntry } from './storage';
+import type { Entry, EntryFilter, EntryStatus, Note } from './types';
+import { loadEntries, saveEntries, normalizeEntry, loadNotes, saveNotes, normalizeNote } from './storage';
 import { usePersistence } from './hooks/usePersistence';
 import { nowISO, formatDateBr, formatDuration } from './utils/date';
 import { uuid } from './utils/id';
@@ -13,12 +13,15 @@ import BackupDrawer from './components/BackupDrawer';
 import Reports from './components/Reports';
 import InstallBanner from './components/InstallBanner';
 import AvailabilitySection from './components/AvailabilitySection';
+import NotesSection from './components/NotesSection';
+import type { NoteFormValues } from './components/NoteForm';
 import Toast from './components/Toast';
 
-type View = 'registros' | 'disponibilidade' | 'relatorios';
+type View = 'registros' | 'disponibilidade' | 'notas' | 'relatorios';
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>(() => loadEntries());
+  const [notes, setNotes] = useState<Note[]>(() => loadNotes());
   const persistStatus = usePersistence();
 
   const [openForm, setOpenForm] = useState(false);
@@ -39,6 +42,11 @@ export default function App() {
     const ok = saveEntries(entries);
     if (!ok) setToast('💾 Sem espaço no aparelho — exporte um backup e remova fotos antigas.');
   }, [entries]);
+
+  useEffect(() => {
+    const ok = saveNotes(notes);
+    if (!ok) setToast('💾 Sem espaço para as fotos das anotações — exporte um backup.');
+  }, [notes]);
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -169,8 +177,23 @@ export default function App() {
     showToast(ok ? '⏳ Pendências copiadas!' : '😕 Não foi possível copiar.');
   }, [pendingEntries, showToast, relatorioLine]);
 
+  const handleSaveNote = useCallback((values: NoteFormValues, existingId: string | null) => {
+    if (existingId) {
+      setNotes((prev) => prev.map((n) => (n.id === existingId ? { ...n, title: values.title, photos: values.photos } : n)));
+    } else {
+      setNotes((prev) => [
+        { id: uuid(), title: values.title, photos: values.photos, date: nowISO(), createdAt: Date.now() },
+        ...prev,
+      ]);
+    }
+  }, []);
+
+  const handleDeleteNote = useCallback((id: string) => {
+    setNotes((prev) => prev.filter((n) => n.id !== id));
+  }, []);
+
   const exportBackup = useCallback(() => {
-    const data = { version: '1' as const, entries };
+    const data = { version: '1' as const, entries, notes };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -179,7 +202,7 @@ export default function App() {
     a.click();
     URL.revokeObjectURL(url);
     showToast('💾 Backup exportado!');
-  }, [entries, showToast]);
+  }, [entries, notes, showToast]);
 
   const importBackup = useCallback(
     (file: File) => {
@@ -209,11 +232,29 @@ export default function App() {
             valid.push(normalizeEntry(r));
           }
 
+          // Anotações do backup (backups antigos não têm o campo: fica vazio)
+          const rawNotes: unknown[] = Array.isArray(parsed?.notes) ? parsed.notes : [];
+          const seenNotes = new Set<string>();
+          const validNotes: Note[] = [];
+          for (const r of rawNotes as Record<string, unknown>[]) {
+            if (!r || typeof r.id !== 'string' || seenNotes.has(r.id)) continue;
+            seenNotes.add(r.id);
+            validNotes.push(normalizeNote(r));
+          }
+          const addedNotes = validNotes.filter((n) => !notes.some((x) => x.id === n.id));
+          if (addedNotes.length > 0) setNotes((prev) => [...prev, ...addedNotes]);
+
           setEntries((prev) => {
             const existing = new Set(prev.map((e) => e.id));
             const added = valid.filter((e) => !existing.has(e.id));
             // Mescla sem duplicar IDs; toast usa a contagem real mesclada.
-            setTimeout(() => showToast(`🎉 ${added.length} registro(s) importado(s)!`), 0);
+            setTimeout(
+              () =>
+                showToast(
+                  `🎉 ${added.length} registro(s) e ${addedNotes.length} anotação(ões) importadas!`
+                ),
+              0
+            );
             return [...prev, ...added];
           });
         } catch {
@@ -222,7 +263,7 @@ export default function App() {
       };
       reader.readAsText(file);
     },
-    [showToast]
+    [showToast, notes]
   );
 
   return (
@@ -265,6 +306,16 @@ export default function App() {
           🛏️ Ag. Setor {availabilityCount > 0 ? `(${availabilityCount})` : ''}
         </button>
         <button
+          onClick={() => setView('notas')}
+          className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
+            view === 'notas'
+              ? 'border-transparent bg-gradient-to-r from-[#1E40AF] to-[#475569] text-white shadow-[0_8px_18px_rgba(30,64,175,0.4)]'
+              : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
+          }`}
+        >
+          📝 Notas {notes.length > 0 ? `(${notes.length})` : ''}
+        </button>
+        <button
           onClick={() => setView('relatorios')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'relatorios'
@@ -305,13 +356,15 @@ export default function App() {
             onAwaitPart={(entry) => handleSetStatus(entry.id, 'aguardando_peca')}
             onToast={showToast}
           />
+        ) : view === 'notas' ? (
+          <NotesSection notes={notes} onSaveNote={handleSaveNote} onDeleteNote={handleDeleteNote} onToast={showToast} />
         ) : (
           <Reports entries={entries} onToast={showToast} />
         )}
       </main>
 
       {/* FAB "+ Novo Registro" — gradiente vibrante e pulso suave: impossível ignorar 🚀 */}
-      {view !== 'relatorios' && (
+      {(view === 'registros' || view === 'disponibilidade') && (
       <button
         className="animate-fab fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] text-white text-base font-black shadow-[0_14px_30px_rgba(30,64,175,0.45)] ring-2 ring-white/80 hover:brightness-125 active:scale-90 transition"
         onClick={openNew}
