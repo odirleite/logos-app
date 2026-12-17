@@ -3,7 +3,7 @@ export type EntryStatus = 'concluido' | 'aguardando_peca' | 'aguardando_disponib
 /** Interno = dentro da própria unidade · Externo = serviço fora (outro hospital/empresa/cliente). */
 export type ServiceType = 'interno' | 'externo';
 
-export type EntryFilter = 'todos' | 'pendentes' | 'disponibilidade' | 'externos';
+export type EntryFilter = 'todos' | 'externos';
 
 /** Uma foto anexada a uma anotação, com sua breve descrição. */
 export interface NotePhoto {

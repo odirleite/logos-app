@@ -16,9 +16,11 @@ interface EntryCardProps {
   /** Atalhos rápidos opcionais (ex.: liberar setor na seção de monitoramento) */
   onConclude?: (entry: Entry) => void;
   onAwaitPart?: (entry: Entry) => void;
+  /** Atalho para equipamentos que voltaram do serviço externo */
+  onReturnExternal?: (entry: Entry) => void;
 }
 
-function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart }: EntryCardProps) {
+function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart, onReturnExternal }: EntryCardProps) {
   const isPending = entry.status === 'aguardando_peca';
   const isAvailability = entry.status === 'aguardando_disponibilidade';
   const isExternalStatus = entry.status === 'servico_externo';
@@ -141,15 +143,23 @@ function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, co
         </button>
       )}
 
-      {/* Atalhos rápidos (seção de monitoramento) */}
-      {(onConclude || onAwaitPart) && (
+      {/* Atalhos rápidos (aba Pendências) */}
+      {(onConclude || onAwaitPart || onReturnExternal) && (
         <div className="mt-3 flex flex-wrap gap-2">
           {onConclude && (
             <button
               onClick={() => onConclude(entry)}
               className="flex-1 min-w-[150px] rounded-xl border-2 border-[#1E40AF] bg-white px-2.5 py-2 text-[11px] font-black text-[#1E40AF] hover:bg-[#1E40AF] hover:text-white active:scale-[0.98] transition"
             >
-              ✅ Setor liberou — Concluir
+              ✅ {isAvailability ? 'Setor liberou — Concluir' : 'Equipamento voltou — Concluir'}
+            </button>
+          )}
+          {onReturnExternal && (
+            <button
+              onClick={() => onReturnExternal(entry)}
+              className="flex-1 min-w-[150px] rounded-xl border-2 border-[#1E40AF] bg-white px-2.5 py-2 text-[11px] font-black text-[#1E40AF] hover:bg-[#1E40AF] hover:text-white active:scale-[0.98] transition"
+            >
+              ✅ Equipamento voltou — Concluir
             </button>
           )}
           {onAwaitPart && (

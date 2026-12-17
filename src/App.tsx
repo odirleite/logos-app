@@ -18,10 +18,10 @@ import type { NoteFormValues } from './components/NoteForm';
 const EntryForm = lazy(() => import('./components/EntryForm'));
 const BackupDrawer = lazy(() => import('./components/BackupDrawer'));
 const Reports = lazy(() => import('./components/Reports'));
-const AvailabilitySection = lazy(() => import('./components/AvailabilitySection'));
+const PendingSection = lazy(() => import('./components/PendingSection'));
 const NotesSection = lazy(() => import('./components/NotesSection'));
 
-type View = 'registros' | 'disponibilidade' | 'notas' | 'relatorios';
+type View = 'registros' | 'pendencias' | 'notas' | 'relatorios';
 
 function LoadingSection({ label }: { label: string }) {
   return (
@@ -94,8 +94,8 @@ export default function App() {
 
   const counts = useMemo(() => {
     let pending = 0;
-    let availability = 0;
-    let external = 0;
+    let waitingPart = 0;
+    let externalCompleted = 0;
     const today = nowISO();
     const todayList: Entry[] = [];
     const pendingList: Entry[] = [];
@@ -103,28 +103,33 @@ export default function App() {
     for (const entry of entries) {
       if (entry.status === 'aguardando_peca') {
         pending++;
+        waitingPart++;
+        pendingList.push(entry);
+      } else if (entry.status !== 'concluido') {
+        pending++;
         pendingList.push(entry);
       }
-      if (entry.status === 'aguardando_disponibilidade') availability++;
-      if (entry.serviceType === 'externo') external++;
+
+      if (entry.status === 'concluido' && entry.serviceType === 'externo') externalCompleted++;
       if (entry.date === today) todayList.push(entry);
     }
 
     return {
       today,
       pendingCount: pending,
-      availabilityCount: availability,
-      externalCount: external,
+      waitingPartCount: waitingPart,
+      externalCompletedCount: externalCompleted,
       todayEntries: todayList,
       pendingEntries: pendingList,
     };
   }, [entries]);
 
-  const { today, pendingCount, availabilityCount, externalCount, todayEntries, pendingEntries } = counts;
+  const { today, pendingCount, externalCompletedCount, todayEntries, pendingEntries } = counts;
 
   const filtered = useMemo(() => {
+    // A tela inicial mostra apenas OS concluídas; pendências têm aba própria.
+    let list = entries.filter((e) => e.status === 'concluido');
     const q = search.toLowerCase().trim();
-    let list = entries;
     if (q) {
       list = list.filter(
         (e) =>
@@ -136,8 +141,6 @@ export default function App() {
           e.externalPlace.toLowerCase().includes(q)
       );
     }
-    if (filter === 'pendentes') list = list.filter((e) => e.status === 'aguardando_peca');
-    if (filter === 'disponibilidade') list = list.filter((e) => e.status === 'aguardando_disponibilidade');
     if (filter === 'externos') list = list.filter((e) => e.serviceType === 'externo');
     return [...list].sort((a, b) => b.createdAt - a.createdAt);
   }, [entries, search, filter]);
@@ -183,17 +186,27 @@ export default function App() {
     setConfirmDeleteId(null);
   }, []);
 
-  // Atalhos da seção de monitoramento: libera a OS sem abrir o formulário.
+  // Atalhos da aba Pendências: libera/concluir a OS sem abrir o formulário.
   const handleSetStatus = useCallback(
     (id: string, status: EntryStatus) => {
       setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, status } : e)));
       showToast(
         status === 'concluido'
-          ? '✅ Setor liberou — atendimento concluído!'
+          ? '✅ Pendência concluída — voltou para Registros!'
           : '⏳ Movido para aguardando peça'
       );
     },
     [showToast]
+  );
+
+  const handleConcludePending = useCallback(
+    (entry: Entry) => handleSetStatus(entry.id, 'concluido'),
+    [handleSetStatus]
+  );
+
+  const handleAwaitPart = useCallback(
+    (entry: Entry) => handleSetStatus(entry.id, 'aguardando_peca'),
+    [handleSetStatus]
   );
 
   const openNew = useCallback(() => {
@@ -234,7 +247,7 @@ export default function App() {
       return;
     }
     const lines = pendingEntries.map((e) => relatorioLine(e, true));
-    const ok = await copyText(`*LogOS — Pendências de Peça (${pendingEntries.length})*\n${lines.join('\n')}`);
+    const ok = await copyText(`*LogOS — Pendências (${pendingEntries.length})*\n${lines.join('\n')}`);
     showToast(ok ? '⏳ Pendências copiadas!' : '😕 Não foi possível copiar.');
   }, [pendingEntries, showToast, relatorioLine]);
 
@@ -341,9 +354,7 @@ export default function App() {
         onSearchClear={() => setSearch('')}
         filter={filter}
         onFilterChange={setFilter}
-        pendingCount={pendingCount}
-        availabilityCount={availabilityCount}
-        externalCount={externalCount}
+        externalCount={externalCompletedCount}
         persistStatus={persistStatus}
         onBackupOpen={() => setBackupOpen(true)}
       />
@@ -363,14 +374,14 @@ export default function App() {
           📋 Registros
         </button>
         <button
-          onClick={() => setView('disponibilidade')}
+          onClick={() => setView('pendencias')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
-            view === 'disponibilidade'
-              ? 'border-transparent bg-[#475569] text-white'
+            view === 'pendencias'
+              ? 'border-transparent bg-[#0F172A] text-white'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
-          🛏️ Ag. Setor {availabilityCount > 0 ? `(${availabilityCount})` : ''}
+          ⏳ Pendências {pendingCount > 0 ? `(${pendingCount})` : ''}
         </button>
         <button
           onClick={() => setView('notas')}
@@ -405,17 +416,18 @@ export default function App() {
             confirmId={confirmDeleteId}
             onNew={openNew}
           />
-        ) : view === 'disponibilidade' ? (
-          <Suspense fallback={<LoadingSection label="Carregando monitoramento…" />}>
-            <AvailabilitySection
+        ) : view === 'pendencias' ? (
+          <Suspense fallback={<LoadingSection label="Carregando pendências…" />}>
+            <PendingSection
               entries={entries}
               onEdit={handleEditEntry}
               onRequestDelete={handleRequestDelete}
               onConfirmDelete={handleConfirmDelete}
               onCopy={copyOs}
               confirmId={confirmDeleteId}
-              onConclude={(entry) => handleSetStatus(entry.id, 'concluido')}
-              onAwaitPart={(entry) => handleSetStatus(entry.id, 'aguardando_peca')}
+              onConclude={handleConcludePending}
+              onAwaitPart={handleAwaitPart}
+              onReturnExternal={handleConcludePending}
               onToast={showToast}
             />
           </Suspense>
@@ -431,7 +443,7 @@ export default function App() {
       </main>
 
       {/* FAB "+ Novo Registro" — gradiente vibrante e pulso suave: impossível ignorar 🚀 */}
-      {(view === 'registros' || view === 'disponibilidade') && (
+      {(view === 'registros' || view === 'pendencias') && (
       <button
         className="fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-[#1E40AF] text-white text-base font-black ring-2 ring-white/80 active:scale-90 transition"
         onClick={openNew}

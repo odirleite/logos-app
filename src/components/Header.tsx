@@ -9,8 +9,6 @@ interface HeaderProps {
   onSearchClear: () => void;
   filter: EntryFilter;
   onFilterChange: (v: EntryFilter) => void;
-  pendingCount: number;
-  availabilityCount: number;
   externalCount: number;
   persistStatus: PersistStatus;
   onBackupOpen: () => void;
@@ -22,8 +20,6 @@ function Header({
   onSearchClear,
   filter,
   onFilterChange,
-  pendingCount,
-  availabilityCount,
   externalCount,
   persistStatus,
   onBackupOpen,
@@ -73,31 +69,19 @@ function Header({
           )}
         </div>
 
-        {/* Pílulas de filtro */}
+        {/* Filtro simples da tela inicial: pendências ficam na aba própria */}
         <div className="mb-3 flex flex-wrap gap-2">
           <button
             onClick={() => onFilterChange('todos')}
             className={pill(filter === 'todos', 'border-white bg-white text-[#0F172A]')}
           >
-            🌈 Todos
-          </button>
-          <button
-            onClick={() => onFilterChange('pendentes')}
-            className={pill(filter === 'pendentes', 'border-[#E2E8F0] bg-[#0F172A] text-white')}
-          >
-            ⏳ Aguardando Peça ({pendingCount})
-          </button>
-          <button
-            onClick={() => onFilterChange('disponibilidade')}
-            className={pill(filter === 'disponibilidade', 'border-[#E2E8F0] bg-[#475569] text-white')}
-          >
-            🛏️ Ag. Disponibilidade ({availabilityCount})
+            ✅ Concluídos
           </button>
           <button
             onClick={() => onFilterChange('externos')}
             className={pill(filter === 'externos', 'border-[#E2E8F0] bg-[#1E40AF] text-white')}
           >
-            🚑 Externos ({externalCount})
+            🚑 Externos concluídos ({externalCount})
           </button>
         </div>
 

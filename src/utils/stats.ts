@@ -143,6 +143,55 @@ export function buildReportText(entries: Entry[], period: ReportPeriod, today: s
   return linhas.join('\n');
 }
 
+export const OPEN_STATUSES: Entry['status'][] = [
+  'aguardando_peca',
+  'aguardando_disponibilidade',
+  'servico_externo',
+];
+
+export function isPendingEntry(entry: Entry): boolean {
+  return entry.status !== 'concluido';
+}
+
+/** Todas as OS pendentes/abertas, da mais antiga para a mais recente (ordem de monitoramento). */
+export function pendingEntries(entries: Entry[]): Entry[] {
+  return entries
+    .filter(isPendingEntry)
+    .sort((a, b) => `${a.date}T${a.time}`.localeCompare(`${b.date}T${b.time}`) || a.createdAt - b.createdAt);
+}
+
+export function pendingStats(entries: Entry[]) {
+  const lista = pendingEntries(entries);
+  return {
+    entries: lista,
+    total: lista.length,
+    aguardandoPeca: lista.filter((e) => e.status === 'aguardando_peca').length,
+    agDisponibilidade: lista.filter((e) => e.status === 'aguardando_disponibilidade').length,
+    servicoExterno: lista.filter((e) => e.status === 'servico_externo').length,
+  };
+}
+
+/** Lista copiável geral de pendências, da mais antiga para a mais recente. */
+export function buildPendingText(entries: Entry[], now: Date = new Date()): string {
+  const lista = pendingEntries(entries);
+  const linhas = [`*LogOS — Pendências (${lista.length})*`];
+
+  for (const e of lista) {
+    const espera = elapsedLabel(e.date, e.time, now);
+    const tipo =
+      e.status === 'servico_externo'
+        ? ` | 🚑 Serviço Externo${e.externalPlace ? ` — ${e.externalPlace}` : ''}`
+        : e.serviceType === 'externo'
+          ? ` | 🚑 Externo${e.externalPlace ? ` — ${e.externalPlace}` : ''}`
+          : '';
+    linhas.push(
+      `- [${STATUS_LABEL[e.status]}] OS: ${e.osNumber || 'S/N'} | ${formatDateBr(e.date)} ${e.time}${espera ? ` (${espera})` : ''} | ${e.sector} | ${e.equipment} | NS: ${e.serialNumber || 'N/I'}${tipo} | ${e.description}`
+    );
+  }
+
+  return linhas.join('\n');
+}
+
 /** OS com status "aguardando_disponibilidade", da mais antiga para a mais recente (ordem de monitoramento). */
 export function availabilityEntries(entries: Entry[]): Entry[] {
   return entries
