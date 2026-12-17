@@ -45,7 +45,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
     for (let i = 0; i < toAdd.length; i++) {
       setBusy(`⏳ Otimizando foto ${i + 1}/${toAdd.length}…`);
       try {
-        const dataUrl = await compressPhoto(toAdd[i]);
+        const dataUrl = await compressPhoto(toAdd[i], 'note');
         setPhotos((prev) => (prev.length >= MAX_PHOTOS ? prev : [...prev, { id: uuid(), photo: dataUrl, caption: '' }]));
       } catch {
         setError('😕 Não consegui usar uma das imagens — tente outra foto.');
@@ -80,7 +80,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
   const labelCls = 'text-[11px] font-extrabold text-[#475569] uppercase tracking-wider';
 
   return (
-    <form onSubmit={handleSubmit} className="animate-card-in space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-4">
       <div className="flex items-center justify-between">
         <h2 className="text-xl font-black text-[#0F172A]">{isEdit ? '✏️ Editar Anotação' : '📝 Nova Anotação'}</h2>
         <span className="rounded-full bg-[#E2E8F0] px-3 py-1 text-[11px] font-black text-[#0F172A]">
@@ -102,7 +102,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
 
       {/* Adicionar fotos */}
       <div className="grid grid-cols-2 gap-2">
-        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#1E40AF] py-3.5 text-sm font-black text-white shadow-[0_8px_18px_rgba(30,64,175,0.35)] active:scale-[0.98] transition">
+        <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl bg-[#1E40AF] py-3.5 text-sm font-black text-white active:scale-[0.98] transition">
           <Camera size={19} /> Tirar foto
           <input type="file" accept="image/*" capture="environment" className="sr-only" onChange={(e) => addFiles(e.target.files)} />
         </label>
@@ -124,7 +124,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
       ) : (
         <div className="space-y-4">
           {photos.map((item, i) => (
-            <div key={item.id} className="animate-card-in overflow-hidden rounded-3xl border-2 border-[#E2E8F0] bg-white shadow-[0_6px_18px_rgba(15,23,42,0.08)]">
+            <div key={item.id} className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white">
               <div className="relative">
                 <img
                   src={item.photo}
@@ -137,7 +137,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
                 <button
                   type="button"
                   onClick={() => setPhotos((prev) => prev.filter((p) => p.id !== item.id))}
-                  className="absolute right-2.5 top-2.5 rounded-full bg-[#0F172A] p-2 text-white shadow-lg active:scale-90 transition"
+                  className="absolute right-2.5 top-2.5 rounded-full bg-[#0F172A] p-2 text-white active:scale-90 transition"
                   aria-label={`Remover foto ${i + 1}`}
                 >
                   <X size={16} />
@@ -199,7 +199,7 @@ export default function NoteForm({ note, onClose, onSave }: NoteFormProps) {
           className={`flex-[2] rounded-2xl py-3 text-sm font-black text-white transition active:scale-[0.98] ${
             invalid
               ? 'bg-[#E2E8F0] text-[#475569]/60 cursor-not-allowed'
-              : 'bg-gradient-to-r from-[#1E40AF] to-[#0F172A] shadow-[0_8px_20px_rgba(30,64,175,0.4)] hover:brightness-125'
+              : 'bg-[#1E40AF]'
           }`}
         >
           {isEdit ? '💾 Salvar Alterações' : '🚀 Salvar Anotação'}

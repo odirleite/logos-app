@@ -5,12 +5,8 @@
 @layer base {
   body {
     @apply text-[#0F172A] antialiased;
-    /* Paleta LogOS: Branco Gelo + brilho sutil de Azul Confiança no topo */
+    /* Fundo simples e leve: evita repaint contínuo de gradientes grandes no scroll */
     background-color: #F8FAFC;
-    background-image:
-      radial-gradient(700px 320px at 50% -8%, rgba(30, 64, 175, 0.10), transparent 65%),
-      linear-gradient(180deg, #FFFFFF 0%, #F8FAFC 45%, #F8FAFC 100%);
-    background-attachment: fixed;
     font-family:
       ui-rounded,
       'SF Pro Rounded',
@@ -53,33 +49,16 @@
     animation: toastIn 220ms ease-out forwards;
   }
 
-  /* FAB: pulso suave e convidativo */
-  @keyframes fabPulse {
-    0%,
-    100% {
-      transform: scale(1);
+  /* Sem animações contínuas ou de entrada em listas: resposta mais rápida ao toque */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
-    50% {
-      transform: scale(1.045);
-    }
-  }
-  .animate-fab {
-    animation: fabPulse 2.4s ease-in-out infinite;
-  }
-
-  /* Entrada dos cards na timeline */
-  @keyframes cardIn {
-    from {
-      opacity: 0;
-      transform: translateY(10px);
-    }
-    to {
-      opacity: 1;
-      transform: translateY(0);
-    }
-  }
-  .animate-card-in {
-    animation: cardIn 320ms ease-out both;
   }
 }
 

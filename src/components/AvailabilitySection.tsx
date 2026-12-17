@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { memo, useMemo } from 'react';
 import type { Entry } from '../types';
 import { elapsedLabel } from '../utils/date';
 import { availabilityEntries, buildAvailabilityText } from '../utils/stats';
@@ -22,7 +22,7 @@ interface AvailabilitySectionProps {
  * (ex.: equipamento em leito de isolamento). Lista da mais antiga para a
  * mais recente, com tempo de espera e atalhos para liberar a OS.
  */
-export default function AvailabilitySection({
+function AvailabilitySection({
   entries,
   onEdit,
   onRequestDelete,
@@ -45,9 +45,9 @@ export default function AvailabilitySection({
   };
 
   return (
-    <div className="animate-card-in space-y-4">
+    <div className="space-y-4">
       {/* Cabeçalho da seção */}
-      <section className="rounded-3xl bg-gradient-to-r from-[#475569] to-[#0F172A] p-4 shadow-[0_12px_28px_rgba(15,23,42,0.3)]">
+      <section className="rounded-3xl bg-[#475569] p-4">
         <div className="flex items-center gap-3">
           <img src="/logo.svg" alt="" className="h-12 w-12 shrink-0 rounded-[14px] ring-2 ring-white/50" width={48} height={48} aria-hidden="true" />
           <div className="min-w-0 flex-1">
@@ -63,7 +63,7 @@ export default function AvailabilitySection({
           </span>
           <button
             onClick={copyList}
-            className="ml-auto rounded-full bg-[#1E40AF] px-4 py-2 text-xs font-black text-white shadow-[0_6px_14px_rgba(30,64,175,0.5)] hover:bg-white hover:text-[#0F172A] active:scale-95 transition"
+            className="ml-auto rounded-full bg-[#1E40AF] px-4 py-2 text-xs font-black text-white hover:bg-white hover:text-[#0F172A] active:scale-95 transition"
           >
             📋 Copiar lista
           </button>
@@ -106,3 +106,5 @@ export default function AvailabilitySection({
     </div>
   );
 }
+
+export default memo(AvailabilitySection);

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { memo, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import type { Entry } from '../types';
 import { CARD_COLORS } from '../types';
@@ -18,7 +18,7 @@ interface EntryCardProps {
   onAwaitPart?: (entry: Entry) => void;
 }
 
-export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart }: EntryCardProps) {
+function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, ageLabel, onConclude, onAwaitPart }: EntryCardProps) {
   const isPending = entry.status === 'aguardando_peca';
   const isAvailability = entry.status === 'aguardando_disponibilidade';
   const isExternalStatus = entry.status === 'servico_externo';
@@ -47,14 +47,14 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
             }
           : undefined
       }
-      className={`animate-card-in relative overflow-hidden rounded-3xl border-2 bg-white p-3.5 pl-4 shadow-[0_6px_18px_rgba(15,23,42,0.08)] ${
+      className={`relative overflow-hidden rounded-2xl border bg-white p-3 pl-3.5 ${
         isPending
-          ? 'border-[#475569] border-l-8 border-l-[#0F172A]'
+          ? 'border-[#475569] border-l-4 border-l-[#0F172A]'
           : isAvailability
-            ? 'border-[#475569]/70 border-l-8 border-l-dashed border-l-[#475569]'
+            ? 'border-[#475569]/70 border-l-4 border-l-dashed border-l-[#475569]'
             : isExternalStatus
-              ? 'border-[#1E40AF]/60 border-l-8 border-l-[#1E40AF]'
-              : 'border-[#E2E8F0] border-l-8 border-l-[#1E40AF]'
+              ? 'border-[#1E40AF]/60 border-l-4 border-l-[#1E40AF]'
+              : 'border-[#E2E8F0] border-l-4 border-l-[#1E40AF]'
       }`}
     >
       {/* Linha superior: horário (início→término) • setor */}
@@ -84,23 +84,23 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
       {/* Badges: pendência / externo / OS */}
       <div className="mt-2 flex flex-wrap items-center gap-1.5">
         {isExternalStatus ? (
-          <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
+          <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white">
             🚑 Serviço Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
           </span>
         ) : (
           isExternal && (
-            <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(30,64,175,0.35)]">
+            <span className="inline-flex max-w-full items-center rounded-full bg-[#1E40AF] px-3 py-1.5 text-[11px] font-black uppercase text-white">
               🚑 Externo{entry.externalPlace ? <span className="ml-1 truncate font-bold">— {entry.externalPlace}</span> : null}
             </span>
           )
         )}
         {isPending && (
-          <span className="inline-flex items-center rounded-full bg-[#0F172A] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(15,23,42,0.35)]">
+          <span className="inline-flex items-center rounded-full bg-[#0F172A] px-3 py-1.5 text-[11px] font-black uppercase text-white">
             ⏳ Aguardando Peça
           </span>
         )}
         {isAvailability && (
-          <span className="inline-flex items-center rounded-full bg-[#475569] px-3 py-1.5 text-[11px] font-black uppercase text-white shadow-[0_4px_10px_rgba(71,85,105,0.4)]">
+          <span className="inline-flex items-center rounded-full bg-[#475569] px-3 py-1.5 text-[11px] font-black uppercase text-white">
             🛏️ Ag. Disponibilidade Setor
           </span>
         )}
@@ -135,7 +135,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
             src={entry.photo}
             alt="📸 Foto da etiqueta (série/patrimônio)"
             loading="lazy"
-            className="max-h-48 w-full rounded-2xl border-2 border-[#E2E8F0] bg-white object-contain"
+            className="max-h-36 w-full rounded-xl border border-[#E2E8F0] bg-white object-contain"
           />
           <span className="mt-1 block text-[10px] font-bold text-[#475569]">🏷️ Etiqueta — toque para ampliar 🔍</span>
         </button>
@@ -167,7 +167,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
       <div className="mt-3 flex flex-wrap items-center gap-2">
         <button
           onClick={handleCopy}
-          className="flex-1 min-w-[124px] rounded-2xl bg-[#1E40AF] py-2.5 text-xs font-black text-white shadow-[0_6px_14px_rgba(30,64,175,0.35)] hover:bg-[#0F172A] active:scale-[0.98] transition flex items-center justify-center"
+          className="flex-1 min-w-[124px] rounded-2xl bg-[#1E40AF] py-2.5 text-xs font-black text-white hover:bg-[#0F172A] active:scale-[0.98] transition flex items-center justify-center"
         >
           {copied ? (
             <>
@@ -188,7 +188,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
         {confirmando ? (
           <button
             onClick={() => onConfirmDelete(entry.id)}
-            className="rounded-2xl bg-[#0F172A] px-3.5 py-2.5 text-xs font-black text-white shadow-[0_6px_14px_rgba(15,23,42,0.45)] active:scale-[0.98] transition"
+            className="rounded-2xl bg-[#0F172A] px-3.5 py-2.5 text-xs font-black text-white active:scale-[0.98] transition"
           >
             🔥 Confirmar?
           </button>
@@ -215,7 +215,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
         <button
           type="button"
           onClick={() => setZoomed(false)}
-          className="absolute right-4 top-4 rounded-full bg-white p-2 text-[#0F172A] shadow-lg active:scale-90 transition"
+          className="absolute right-4 top-4 rounded-full bg-white p-2 text-[#0F172A] active:scale-90 transition"
           aria-label="Fechar foto"
         >
           <X size={20} />
@@ -223,7 +223,7 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
         <img
           src={entry.photo}
           alt="📸 Foto da etiqueta (série/patrimônio) ampliada"
-          className="max-h-full max-w-full rounded-2xl object-contain shadow-2xl"
+          className="max-h-full max-w-full rounded-2xl object-contain"
         />
         <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-white/90 px-3 py-1.5 text-[11px] font-black text-[#0F172A]">
           🏷️ {entry.serialNumber ? `NS: ${entry.serialNumber} · ` : ''}{entry.equipment}
@@ -233,3 +233,5 @@ export default function EntryCard({ entry, onEdit, onRequestDelete, onConfirmDel
     </>
   );
 }
+
+export default memo(EntryCard);

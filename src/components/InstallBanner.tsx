@@ -20,8 +20,8 @@ export default function InstallBanner() {
 
   return (
     <>
-      <div className="mx-auto w-full max-w-md px-4 pt-3 animate-card-in">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-r from-[#1E40AF] to-[#0F172A] p-4 shadow-[0_12px_28px_rgba(30,64,175,0.4)]">
+      <div className="mx-auto w-full max-w-md px-4 pt-3 ">
+        <div className="relative overflow-hidden rounded-3xl bg-[#1E40AF] p-4">
           <button
             onClick={dismiss}
             className="absolute right-2.5 top-2.5 rounded-full p-1 text-white/70 hover:bg-white/15 hover:text-white transition"
@@ -33,7 +33,7 @@ export default function InstallBanner() {
             <img
               src="/logo.svg"
               alt="LogOS"
-              className="h-16 w-16 shrink-0 rounded-[18px] ring-2 ring-white/60 shadow-lg"
+              className="h-16 w-16 shrink-0 rounded-[18px] ring-2 ring-white/60"
               width={64}
               height={64}
             />
@@ -46,7 +46,7 @@ export default function InstallBanner() {
           </div>
           <button
             onClick={handleInstall}
-            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-black text-[#0F172A] shadow-[0_6px_16px_rgba(15,23,42,0.35)] hover:bg-[#E2E8F0] active:scale-[0.98] transition"
+            className="mt-3.5 flex w-full items-center justify-center gap-2 rounded-full bg-white py-3 text-sm font-black text-[#0F172A] hover:bg-[#E2E8F0] active:scale-[0.98] transition"
           >
             🚀 Instalar agora
           </button>
@@ -55,8 +55,8 @@ export default function InstallBanner() {
 
       {showHelp && (
         <div className="fixed inset-0 z-[70] flex items-center justify-center p-4" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-[#0F172A]/70 backdrop-blur-sm" onClick={() => setShowHelp(false)} />
-          <div className="animate-card-in relative w-full max-w-sm rounded-3xl border-2 border-[#E2E8F0] bg-white p-5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.45)]">
+          <div className="absolute inset-0 bg-[#0F172A]/70" onClick={() => setShowHelp(false)} />
+          <div className="relative w-full max-w-sm rounded-3xl border-2 border-[#E2E8F0] bg-white p-5">
             <div className="mb-1 flex items-start justify-between gap-3">
               <h2 className="text-lg font-black text-[#0F172A]">
                 {isIOS ? '🍎 Instalar no iPhone' : '🤖 Instalar no Android'}
@@ -118,7 +118,7 @@ export default function InstallBanner() {
 
             <button
               onClick={() => setShowHelp(false)}
-              className="mt-5 w-full rounded-2xl bg-[#1E40AF] py-3 text-sm font-black text-white shadow-[0_8px_20px_rgba(30,64,175,0.4)] hover:bg-[#0F172A] active:scale-[0.98] transition"
+              className="mt-5 w-full rounded-2xl bg-[#1E40AF] py-3 text-sm font-black text-white hover:bg-[#0F172A] active:scale-[0.98] transition"
             >
               👍 Entendi!
             </button>

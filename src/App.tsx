@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef, lazy, Suspense } from 'react';
 import { Plus } from 'lucide-react';
 import type { Entry, EntryFilter, EntryStatus, Note } from './types';
 import { loadEntries, saveEntries, normalizeEntry, loadNotes, saveNotes, normalizeNote } from './storage';
@@ -8,20 +8,34 @@ import { uuid } from './utils/id';
 import { copyText, formatOsCopy } from './utils/clipboard';
 import Header from './components/Header';
 import Timeline from './components/Timeline';
-import EntryForm, { type EntryFormValues } from './components/EntryForm';
-import BackupDrawer from './components/BackupDrawer';
-import Reports from './components/Reports';
+import type { EntryFormValues } from './components/EntryForm';
 import InstallBanner from './components/InstallBanner';
-import AvailabilitySection from './components/AvailabilitySection';
-import NotesSection from './components/NotesSection';
-import type { NoteFormValues } from './components/NoteForm';
 import Toast from './components/Toast';
+import type { NoteFormValues } from './components/NoteForm';
+
+// Telas secundárias e formulários só entram no bundle sob demanda:
+// reduz bastante o JS que o celular precisa baixar/interpretar na abertura.
+const EntryForm = lazy(() => import('./components/EntryForm'));
+const BackupDrawer = lazy(() => import('./components/BackupDrawer'));
+const Reports = lazy(() => import('./components/Reports'));
+const AvailabilitySection = lazy(() => import('./components/AvailabilitySection'));
+const NotesSection = lazy(() => import('./components/NotesSection'));
 
 type View = 'registros' | 'disponibilidade' | 'notas' | 'relatorios';
+
+function LoadingSection({ label }: { label: string }) {
+  return (
+    <div className="rounded-3xl border-2 border-[#E2E8F0] bg-white px-4 py-10 text-center text-sm font-bold text-[#475569]">
+      ⏳ {label}
+    </div>
+  );
+}
 
 export default function App() {
   const [entries, setEntries] = useState<Entry[]>(() => loadEntries());
   const [notes, setNotes] = useState<Note[]>(() => loadNotes());
+  const [entriesLoaded, setEntriesLoaded] = useState(false);
+  const [notesLoaded, setNotesLoaded] = useState(false);
   const persistStatus = usePersistence();
 
   const [openForm, setOpenForm] = useState(false);
@@ -35,18 +49,10 @@ export default function App() {
   const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const confirmTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const editingEntry = entries.find((e) => e.id === editingId) || null;
-
-  // Persistência reativa imediata no localStorage (chave versionada)
-  useEffect(() => {
-    const ok = saveEntries(entries);
-    if (!ok) setToast('💾 Sem espaço no aparelho — exporte um backup e remova fotos antigas.');
-  }, [entries]);
-
-  useEffect(() => {
-    const ok = saveNotes(notes);
-    if (!ok) setToast('💾 Sem espaço para as fotos das anotações — exporte um backup.');
-  }, [notes]);
+  const editingEntry = useMemo(
+    () => (editingId ? entries.find((e) => e.id === editingId) || null : null),
+    [entries, editingId]
+  );
 
   const showToast = useCallback((msg: string) => {
     setToast(msg);
@@ -54,12 +60,67 @@ export default function App() {
     toastTimer.current = setTimeout(() => setToast(null), 2000);
   }, []);
 
-  const pendingCount = entries.filter((e) => e.status === 'aguardando_peca').length;
-  const availabilityCount = entries.filter((e) => e.status === 'aguardando_disponibilidade').length;
-  const externalCount = entries.filter((e) => e.serviceType === 'externo').length;
-  const today = nowISO();
-  const todayEntries = entries.filter((e) => e.date === today);
-  const pendingEntries = entries.filter((e) => e.status === 'aguardando_peca');
+  // O estado inicial já contém os dados vindos do localStorage; estes sinais
+  // apenas liberam o salvamento automático após a primeira pintura.
+  useEffect(() => {
+    const id = window.setTimeout(() => setEntriesLoaded(true), 0);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  useEffect(() => {
+    if (!entriesLoaded) return;
+    const id = window.setTimeout(() => setNotesLoaded(true), 0);
+    return () => window.clearTimeout(id);
+  }, [entriesLoaded]);
+
+  // Salvamento com pequeno debounce: evita serializar fotos grandes a cada render.
+  useEffect(() => {
+    if (!entriesLoaded) return;
+    const id = window.setTimeout(() => {
+      const ok = saveEntries(entries);
+      if (!ok) showToast('💾 Sem espaço no aparelho — exporte um backup e remova fotos antigas.');
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [entries, entriesLoaded, showToast]);
+
+  useEffect(() => {
+    if (!notesLoaded) return;
+    const id = window.setTimeout(() => {
+      const ok = saveNotes(notes);
+      if (!ok) showToast('💾 Sem espaço para as fotos das anotações — exporte um backup.');
+    }, 300);
+    return () => window.clearTimeout(id);
+  }, [notes, notesLoaded, showToast]);
+
+  const counts = useMemo(() => {
+    let pending = 0;
+    let availability = 0;
+    let external = 0;
+    const today = nowISO();
+    const todayList: Entry[] = [];
+    const pendingList: Entry[] = [];
+
+    for (const entry of entries) {
+      if (entry.status === 'aguardando_peca') {
+        pending++;
+        pendingList.push(entry);
+      }
+      if (entry.status === 'aguardando_disponibilidade') availability++;
+      if (entry.serviceType === 'externo') external++;
+      if (entry.date === today) todayList.push(entry);
+    }
+
+    return {
+      today,
+      pendingCount: pending,
+      availabilityCount: availability,
+      externalCount: external,
+      todayEntries: todayList,
+      pendingEntries: pendingList,
+    };
+  }, [entries]);
+
+  const { today, pendingCount, availabilityCount, externalCount, todayEntries, pendingEntries } = counts;
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase().trim();
@@ -177,6 +238,11 @@ export default function App() {
     showToast(ok ? '⏳ Pendências copiadas!' : '😕 Não foi possível copiar.');
   }, [pendingEntries, showToast, relatorioLine]);
 
+  const handleEditEntry = useCallback((entry: Entry) => {
+    setEditingId(entry.id);
+    setOpenForm(true);
+  }, []);
+
   const handleSaveNote = useCallback((values: NoteFormValues, existingId: string | null) => {
     if (existingId) {
       setNotes((prev) => prev.map((n) => (n.id === existingId ? { ...n, title: values.title, photos: values.photos } : n)));
@@ -271,6 +337,7 @@ export default function App() {
       <Header
         search={search}
         onSearchChange={setSearch}
+
         onSearchClear={() => setSearch('')}
         filter={filter}
         onFilterChange={setFilter}
@@ -289,7 +356,7 @@ export default function App() {
           onClick={() => setView('registros')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'registros'
-              ? 'border-transparent bg-[#0F172A] text-white shadow-[0_8px_18px_rgba(15,23,42,0.35)]'
+              ? 'border-transparent bg-[#0F172A] text-white'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
@@ -299,7 +366,7 @@ export default function App() {
           onClick={() => setView('disponibilidade')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'disponibilidade'
-              ? 'border-transparent bg-[#475569] text-white shadow-[0_8px_18px_rgba(71,85,105,0.45)]'
+              ? 'border-transparent bg-[#475569] text-white'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
@@ -309,7 +376,7 @@ export default function App() {
           onClick={() => setView('notas')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'notas'
-              ? 'border-transparent bg-gradient-to-r from-[#1E40AF] to-[#475569] text-white shadow-[0_8px_18px_rgba(30,64,175,0.4)]'
+              ? 'border-transparent bg-[#475569] text-white'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
@@ -319,7 +386,7 @@ export default function App() {
           onClick={() => setView('relatorios')}
           className={`flex-1 rounded-full py-3 text-xs sm:text-sm font-black border-2 transition active:scale-95 ${
             view === 'relatorios'
-              ? 'border-transparent bg-[#1E40AF] text-white shadow-[0_8px_18px_rgba(30,64,175,0.4)]'
+              ? 'border-transparent bg-[#1E40AF] text-white'
               : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
           }`}
         >
@@ -331,10 +398,7 @@ export default function App() {
         {view === 'registros' ? (
           <Timeline
             groups={groups}
-            onEdit={(entry) => {
-              setEditingId(entry.id);
-              setOpenForm(true);
-            }}
+            onEdit={handleEditEntry}
             onRequestDelete={handleRequestDelete}
             onConfirmDelete={handleConfirmDelete}
             onCopy={copyOs}
@@ -342,31 +406,34 @@ export default function App() {
             onNew={openNew}
           />
         ) : view === 'disponibilidade' ? (
-          <AvailabilitySection
-            entries={entries}
-            onEdit={(entry) => {
-              setEditingId(entry.id);
-              setOpenForm(true);
-            }}
-            onRequestDelete={handleRequestDelete}
-            onConfirmDelete={handleConfirmDelete}
-            onCopy={copyOs}
-            confirmId={confirmDeleteId}
-            onConclude={(entry) => handleSetStatus(entry.id, 'concluido')}
-            onAwaitPart={(entry) => handleSetStatus(entry.id, 'aguardando_peca')}
-            onToast={showToast}
-          />
+          <Suspense fallback={<LoadingSection label="Carregando monitoramento…" />}>
+            <AvailabilitySection
+              entries={entries}
+              onEdit={handleEditEntry}
+              onRequestDelete={handleRequestDelete}
+              onConfirmDelete={handleConfirmDelete}
+              onCopy={copyOs}
+              confirmId={confirmDeleteId}
+              onConclude={(entry) => handleSetStatus(entry.id, 'concluido')}
+              onAwaitPart={(entry) => handleSetStatus(entry.id, 'aguardando_peca')}
+              onToast={showToast}
+            />
+          </Suspense>
         ) : view === 'notas' ? (
-          <NotesSection notes={notes} onSaveNote={handleSaveNote} onDeleteNote={handleDeleteNote} onToast={showToast} />
+          <Suspense fallback={<LoadingSection label="Carregando anotações…" />}>
+            <NotesSection notes={notes} onSaveNote={handleSaveNote} onDeleteNote={handleDeleteNote} onToast={showToast} />
+          </Suspense>
         ) : (
-          <Reports entries={entries} onToast={showToast} />
+          <Suspense fallback={<LoadingSection label="Preparando relatórios…" />}>
+            <Reports entries={entries} onToast={showToast} />
+          </Suspense>
         )}
       </main>
 
       {/* FAB "+ Novo Registro" — gradiente vibrante e pulso suave: impossível ignorar 🚀 */}
       {(view === 'registros' || view === 'disponibilidade') && (
       <button
-        className="animate-fab fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] text-white text-base font-black shadow-[0_14px_30px_rgba(30,64,175,0.45)] ring-2 ring-white/80 hover:brightness-125 active:scale-90 transition"
+        className="fixed bottom-5 right-4 z-50 flex h-16 items-center gap-2 px-6 rounded-full bg-[#1E40AF] text-white text-base font-black ring-2 ring-white/80 active:scale-90 transition"
         onClick={openNew}
         aria-label="Novo Registro"
       >
@@ -377,18 +444,26 @@ export default function App() {
       </button>
       )}
 
-      <EntryForm open={openForm} onClose={() => setOpenForm(false)} onSave={handleSave} entry={editingEntry} entries={entries} />
+      {openForm && (
+        <Suspense fallback={<LoadingSection label="Abrindo formulário…" />}>
+          <EntryForm open={openForm} onClose={() => setOpenForm(false)} onSave={handleSave} entry={editingEntry} entries={entries} />
+        </Suspense>
+      )}
 
-      <BackupDrawer
-        open={backupOpen}
-        onClose={() => setBackupOpen(false)}
-        onCopyToday={copyToday}
-        onCopyPending={copyPending}
-        onExport={exportBackup}
-        onImport={importBackup}
-        todayEntries={todayEntries}
-        pendingEntries={pendingEntries}
-      />
+      {backupOpen && (
+        <Suspense fallback={<LoadingSection label="Abrindo backup…" />}>
+          <BackupDrawer
+            open={backupOpen}
+            onClose={() => setBackupOpen(false)}
+            onCopyToday={copyToday}
+            onCopyPending={copyPending}
+            onExport={exportBackup}
+            onImport={importBackup}
+            todayEntries={todayEntries}
+            pendingEntries={pendingEntries}
+          />
+        </Suspense>
+      )}
 
       <Toast msg={toast} />
     </div>

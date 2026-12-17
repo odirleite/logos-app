@@ -1,10 +1,12 @@
 /**
- * Comprime a foto da etiqueta (série/patrimônio) para caber com folga no
- * localStorage: redimensiona para no máximo 720px no maior lado e codifica
- * em JPEG 0.68 (≈50–120 KB); se ainda ficar grande, tenta 560px @ 0.5.
- * Retorna uma dataURL pronta para salvar junto ao registro/backup.
+ * Comprime a foto para caber com folga no localStorage. Por padrão usa
+ * 560px no maior lado e JPEG 0.62 (normalmente 35–90 KB), suficiente para
+ * leitura de etiqueta e boa aparência no PDF; se passar de ~230 KB,
+ * tenta 440px @ 0.48. Retorna uma dataURL pronta para registro/backup.
  */
-export async function compressPhoto(file: File): Promise<string> {
+export type PhotoPurpose = 'label' | 'note';
+
+export async function compressPhoto(file: File, purpose: PhotoPurpose = 'label'): Promise<string> {
   const url = URL.createObjectURL(file);
   try {
     const img = new Image();
@@ -27,8 +29,10 @@ export async function compressPhoto(file: File): Promise<string> {
       return canvas.toDataURL('image/jpeg', quality);
     };
 
-    let out = attempt(720, 0.68);
-    if (out.length > 350_000) out = attempt(560, 0.5);
+    let out = purpose === 'note' ? attempt(480, 0.58) : attempt(560, 0.62);
+    if (out.length > (purpose === 'note' ? 170_000 : 230_000)) {
+      out = purpose === 'note' ? attempt(380, 0.45) : attempt(440, 0.48);
+    }
     return out;
   } finally {
     URL.revokeObjectURL(url);

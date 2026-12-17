@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import { Search, X, FileText } from 'lucide-react';
 import type { PersistStatus, EntryFilter } from '../types';
 import PersistenceBadge from './PersistenceBadge';
@@ -15,7 +16,7 @@ interface HeaderProps {
   onBackupOpen: () => void;
 }
 
-export default function Header({
+function Header({
   search,
   onSearchChange,
   onSearchClear,
@@ -33,14 +34,14 @@ export default function Header({
     }`;
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#1E40AF] bg-gradient-to-r from-[#0F172A] to-[#1E40AF] px-4 pb-3 pt-3 shadow-[0_8px_20px_rgba(15,23,42,0.25)]">
+    <header className="sticky top-0 z-40 border-b-2 border-[#1E40AF] bg-[#0F172A] px-4 pb-3 pt-3">
       <div className="mx-auto max-w-md w-full">
         {/* Marca */}
         <div className="mb-3 flex items-center gap-3">
           <img
             src="/logo.svg"
             alt="LogOS"
-            className="h-11 w-11 shrink-0 rounded-[13px] shadow-[0_6px_16px_rgba(255,255,255,0.25)] ring-2 ring-white/60 rotate-[-4deg]"
+            className="h-11 w-11 shrink-0 rounded-[13px] ring-2 ring-white/60 rotate-[-4deg]"
             width={44}
             height={44}
           />
@@ -76,25 +77,25 @@ export default function Header({
         <div className="mb-3 flex flex-wrap gap-2">
           <button
             onClick={() => onFilterChange('todos')}
-            className={pill(filter === 'todos', 'border-white bg-white text-[#0F172A] shadow-[0_4px_12px_rgba(255,255,255,0.35)]')}
+            className={pill(filter === 'todos', 'border-white bg-white text-[#0F172A]')}
           >
             🌈 Todos
           </button>
           <button
             onClick={() => onFilterChange('pendentes')}
-            className={pill(filter === 'pendentes', 'border-[#E2E8F0] bg-[#0F172A] text-white shadow-[0_4px_12px_rgba(15,23,42,0.6)]')}
+            className={pill(filter === 'pendentes', 'border-[#E2E8F0] bg-[#0F172A] text-white')}
           >
             ⏳ Aguardando Peça ({pendingCount})
           </button>
           <button
             onClick={() => onFilterChange('disponibilidade')}
-            className={pill(filter === 'disponibilidade', 'border-[#E2E8F0] bg-[#475569] text-white shadow-[0_4px_12px_rgba(71,85,105,0.6)]')}
+            className={pill(filter === 'disponibilidade', 'border-[#E2E8F0] bg-[#475569] text-white')}
           >
             🛏️ Ag. Disponibilidade ({availabilityCount})
           </button>
           <button
             onClick={() => onFilterChange('externos')}
-            className={pill(filter === 'externos', 'border-[#E2E8F0] bg-[#1E40AF] text-white shadow-[0_4px_12px_rgba(30,64,175,0.6)]')}
+            className={pill(filter === 'externos', 'border-[#E2E8F0] bg-[#1E40AF] text-white')}
           >
             🚑 Externos ({externalCount})
           </button>
@@ -114,3 +115,5 @@ export default function Header({
     </header>
   );
 }
+
+export default memo(Header);

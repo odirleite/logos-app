@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import type { Note } from '../types';
 import { formatDateBr } from './date';
 
@@ -37,9 +36,12 @@ function hhmm(ts: number): string {
   return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
 }
 
+type JsPdfInstance = InstanceType<(typeof import('jspdf'))['jsPDF']>;
+
 /** Gera o PDF (Blob) com as anotações: título, data e cada foto com sua descrição abaixo. */
-export function buildNotesPdf(notes: Note[]): Blob {
-  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+async function buildNotesPdf(notes: Note[]): Promise<Blob> {
+  const { jsPDF } = await import('jspdf');
+  const doc: JsPdfInstance = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
   let y = TOP;
 
   // Cabeçalho do documento (primeira página)
@@ -160,7 +162,7 @@ export type ShareResult = 'shared' | 'downloaded' | 'cancelled';
  * (WhatsApp, e-mail etc.) quando disponível; senão, baixa o arquivo.
  */
 export async function shareOrDownloadPdf(notes: Note[], filename: string): Promise<ShareResult> {
-  const blob = buildNotesPdf(notes);
+  const blob = await buildNotesPdf(notes);
   const file = new File([blob], filename, { type: 'application/pdf' });
 
   if (typeof navigator !== 'undefined' && navigator.canShare?.({ files: [file] })) {

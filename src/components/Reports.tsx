@@ -20,13 +20,7 @@ interface ReportsProps {
   onToast: (msg: string) => void;
 }
 
-const BAR_GRADIENTS = [
-  'from-[#1E40AF] to-[#0F172A]',
-  'from-[#475569] to-[#0F172A]',
-  'from-[#1E40AF] to-[#475569]',
-  'from-[#475569] to-[#1E40AF]',
-  'from-[#0F172A] to-[#475569]',
-];
+const BAR_COLORS = ['bg-[#1E40AF]', 'bg-[#0F172A]', 'bg-[#475569]', 'bg-[#1E40AF]', 'bg-[#0F172A]'];
 
 const WEEKDAYS = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
 
@@ -115,7 +109,7 @@ function Ranking({ title, items }: { title: string; items: { label: string; coun
               </div>
               <div className="h-3 overflow-hidden rounded-full bg-[#E2E8F0]">
                 <div
-                  className={`h-full rounded-full bg-gradient-to-r ${BAR_GRADIENTS[i % BAR_GRADIENTS.length]} transition-all`}
+                  className={`h-full rounded-full ${BAR_COLORS[i % BAR_COLORS.length]}`}
                   style={{ width: `${max > 0 ? Math.max((item.count / max) * 100, 6) : 0}%` }}
                 />
               </div>
@@ -187,12 +181,12 @@ export default function Reports({ entries, onToast }: ReportsProps) {
   const periodBtn = (value: ReportPeriod, label: string) =>
     `flex-1 rounded-full py-2.5 text-xs font-extrabold border-2 transition active:scale-95 ${
       period === value
-        ? 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.4)]'
+        ? 'border-transparent bg-[#1E40AF] text-white'
         : 'border-[#E2E8F0] bg-white text-[#475569] hover:text-[#0F172A]'
     }`;
 
   return (
-    <div className="animate-card-in space-y-4">
+    <div className="space-y-4">
       {/* Seletor de período */}
       <div className="flex gap-2">
         <button onClick={() => setPeriod('semana')} className={periodBtn('semana', '7 dias')}>🗓️ 7 dias</button>
@@ -233,8 +227,8 @@ export default function Reports({ entries, onToast }: ReportsProps) {
                       d.count === 0
                         ? 'bg-[#E2E8F0]'
                         : isToday
-                          ? 'bg-gradient-to-t from-[#0F172A] to-[#1E40AF] shadow-[0_0_14px_rgba(30,64,175,0.45)]'
-                          : 'bg-gradient-to-t from-[#475569] to-[#1E40AF]'
+                          ? 'bg-[#1E40AF]'
+                          : 'bg-[#475569]'
                     }`}
                     style={{ height: d.count === 0 ? '5%' : `${Math.max((d.count / maxDay) * 100, 10)}%` }}
                   />
@@ -285,7 +279,7 @@ export default function Reports({ entries, onToast }: ReportsProps) {
       <div className="flex flex-wrap gap-2 pb-2">
         <button
           onClick={copyReport}
-          className="flex-1 min-w-[160px] rounded-2xl bg-gradient-to-r from-[#1E40AF] to-[#0F172A] py-3.5 text-sm font-black text-white shadow-[0_8px_20px_rgba(30,64,175,0.4)] hover:brightness-125 active:scale-[0.98] transition"
+          className="flex-1 min-w-[160px] rounded-2xl bg-[#1E40AF] py-3.5 text-sm font-black text-white active:scale-[0.98] transition"
         >
           📄 Copiar relatório ({PERIOD_LABEL[period].toLowerCase()})
         </button>

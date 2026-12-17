@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import { FileText, Pencil, Trash2 } from 'lucide-react';
 import type { Note } from '../types';
 import { formatDateBr } from '../utils/date';
@@ -17,13 +17,15 @@ interface NotesSectionProps {
  * (várias fotos, descrição abaixo de cada uma) e exportação em PDF
  * com compartilhamento nativo (WhatsApp, e-mail…) ou download.
  */
-export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast }: NotesSectionProps) {
+function NotesSection({ notes, onSaveNote, onDeleteNote, onToast }: NotesSectionProps) {
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState<Note | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
+  const [visibleCount, setVisibleCount] = useState(12);
 
   const sorted = useMemo(() => [...notes].sort((a, b) => b.createdAt - a.createdAt), [notes]);
+  const visibleNotes = sorted.slice(0, visibleCount);
 
   const handleSave = (values: NoteFormValues) => {
     onSaveNote(values, editing?.id ?? null);
@@ -59,9 +61,9 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
   }
 
   return (
-    <div className="animate-card-in space-y-4">
+    <div className="space-y-4">
       {/* Cabeçalho */}
-      <section className="rounded-3xl bg-gradient-to-r from-[#1E40AF] to-[#0F172A] p-4 shadow-[0_12px_28px_rgba(30,64,175,0.35)]">
+      <section className="rounded-3xl bg-[#1E40AF] p-4">
         <h2 className="text-[17px] font-black leading-tight text-white">📝 Anotações com Fotos</h2>
         <p className="mt-0.5 text-xs font-semibold leading-snug text-[#E2E8F0]">
           Várias fotos por anotação, cada uma com sua descrição — e PDF pronto pra enviar pelo WhatsApp/e-mail 📤
@@ -74,7 +76,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
             <button
               onClick={() => handleExport(sorted, 'all')}
               disabled={exporting !== null}
-              className="ml-auto rounded-full bg-white px-4 py-2 text-xs font-black text-[#0F172A] shadow-[0_6px_14px_rgba(15,23,42,0.3)] hover:bg-[#E2E8F0] active:scale-95 transition disabled:opacity-60"
+              className="ml-auto rounded-full bg-white px-4 py-2 text-xs font-black text-[#0F172A] hover:bg-[#E2E8F0] active:scale-95 transition disabled:opacity-60"
             >
               {exporting === 'all' ? '⏳ Gerando PDF…' : '📄 Exportar tudo em PDF'}
             </button>
@@ -94,7 +96,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
               setEditing(null);
               setFormOpen(true);
             }}
-            className="animate-fab mt-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] px-6 py-3.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(30,64,175,0.4)] hover:brightness-125 active:scale-95 transition"
+            className="mt-6 rounded-full bg-[#1E40AF] px-6 py-3.5 text-sm font-black text-white active:scale-95 transition"
           >
             📸 Criar primeira anotação
           </button>
@@ -111,8 +113,8 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
             ➕ Nova anotação com fotos
           </button>
 
-          <div className="space-y-4">
-            {sorted.map((note) => {
+          <div className="space-y-3">
+            {visibleNotes.map((note) => {
               const cover = note.photos[0];
               const rest = note.photos.slice(1, 4);
               const extra = note.photos.length - 1 - rest.length;
@@ -120,7 +122,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
               return (
                 <article
                   key={note.id}
-                  className="animate-card-in overflow-hidden rounded-3xl border-2 border-[#E2E8F0] bg-white shadow-[0_6px_18px_rgba(15,23,42,0.08)]"
+                  className="overflow-hidden rounded-2xl border border-[#E2E8F0] bg-white"
                 >
                   <div className="flex items-start justify-between gap-2 p-3.5 pb-2">
                     <div className="min-w-0">
@@ -136,7 +138,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
 
                   {cover && (
                     <div className="px-3.5">
-                      <img src={cover.photo} alt="Primeira foto da anotação" loading="lazy" className="h-44 w-full rounded-2xl border-2 border-[#E2E8F0] bg-[#F8FAFC] object-cover" />
+                      <img src={cover.photo} alt="Primeira foto da anotação" loading="lazy" decoding="async" className="h-32 w-full rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] object-cover" />
                       {cover.caption && (
                         <p className="mt-1.5 line-clamp-2 text-xs font-semibold uppercase text-[#475569]">📝 {cover.caption}</p>
                       )}
@@ -151,7 +153,8 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
                           src={p.photo}
                           alt="Foto da anotação"
                           loading="lazy"
-                          className="h-16 w-16 shrink-0 rounded-xl border-2 border-[#E2E8F0] object-cover"
+                          decoding="async"
+                          className="h-16 w-16 shrink-0 rounded-xl border border-[#E2E8F0] object-cover"
                         />
                       ))}
                       {extra > 0 && (
@@ -166,7 +169,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
                     <button
                       onClick={() => handleExport([note], note.id)}
                       disabled={exporting !== null}
-                      className="flex flex-1 min-w-[150px] items-center justify-center gap-1.5 rounded-2xl bg-gradient-to-r from-[#1E40AF] to-[#0F172A] py-2.5 text-xs font-black text-white shadow-[0_6px_14px_rgba(30,64,175,0.35)] hover:brightness-125 active:scale-[0.98] transition disabled:opacity-60"
+                      className="flex flex-1 min-w-[150px] items-center justify-center gap-1.5 rounded-2xl bg-[#1E40AF] py-2.5 text-xs font-black text-white active:scale-[0.98] transition disabled:opacity-60"
                     >
                       <FileText size={15} />
                       {exporting === note.id ? '⏳ Gerando PDF…' : '📄 PDF / Enviar'}
@@ -187,7 +190,7 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
                           setConfirmDeleteId(null);
                           onToast('🗑️ Anotação excluída');
                         }}
-                        className="rounded-2xl bg-[#0F172A] px-3.5 py-2.5 text-xs font-black text-white shadow-[0_6px_14px_rgba(15,23,42,0.4)] active:scale-[0.98] transition"
+                        className="rounded-2xl bg-[#0F172A] px-3.5 py-2.5 text-xs font-black text-white active:scale-[0.98] transition"
                       >
                         🔥 Confirmar?
                       </button>
@@ -204,8 +207,20 @@ export default function NotesSection({ notes, onSaveNote, onDeleteNote, onToast 
               );
             })}
           </div>
+
+          {visibleCount < sorted.length && (
+            <button
+              type="button"
+              onClick={() => setVisibleCount((count) => count + 12)}
+              className="w-full rounded-2xl border-2 border-[#1E40AF] bg-white py-3 text-sm font-black text-[#1E40AF] active:scale-[0.99] transition"
+            >
+              Mostrar mais anotações ({Math.min(visibleCount, sorted.length)}/{sorted.length})
+            </button>
+          )}
         </>
       )}
     </div>
   );
 }
+
+export default memo(NotesSection);

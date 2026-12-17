@@ -1,6 +1,9 @@
+import { useMemo, useState } from 'react';
 import type { Entry } from '../types';
 import { isToday, isYesterday, formatDateBr } from '../utils/date';
 import EntryCard from './EntryCard';
+
+const PAGE_SIZE = 30;
 
 interface TimelineProps {
   groups: [string, Entry[]][];
@@ -20,6 +23,21 @@ function headerFor(date: string): string {
 }
 
 export default function Timeline({ groups, onEdit, onRequestDelete, onConfirmDelete, onCopy, confirmId, onNew }: TimelineProps) {
+  const [visibleCount, setVisibleCount] = useState(PAGE_SIZE);
+  const visibleGroups = useMemo(() => {
+    let remaining = visibleCount;
+    const result: [string, Entry[]][] = [];
+
+    for (const [date, items] of groups) {
+      if (remaining <= 0) break;
+      result.push([date, items.slice(0, remaining)]);
+      remaining -= items.length;
+    }
+
+    return result;
+  }, [groups, visibleCount]);
+  const total = useMemo(() => groups.reduce((sum, [, items]) => sum + items.length, 0), [groups]);
+
   if (groups.length === 0) {
     return (
       <div className="px-4 py-20 text-center">
@@ -31,7 +49,7 @@ export default function Timeline({ groups, onEdit, onRequestDelete, onConfirmDel
         {onNew && (
           <button
             onClick={onNew}
-            className="mt-6 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#0F172A] px-6 py-3.5 text-sm font-black text-white shadow-[0_10px_24px_rgba(30,64,175,0.4)] hover:brightness-125 active:scale-95 transition animate-fab"
+            className="mt-6 rounded-full bg-[#1E40AF] px-6 py-3.5 text-sm font-black text-white active:scale-95 transition"
           >
             🚀 Criar meu primeiro registro
           </button>
@@ -42,18 +60,17 @@ export default function Timeline({ groups, onEdit, onRequestDelete, onConfirmDel
 
   return (
     <div className="space-y-8">
-      {groups.map(([date, items]) => (
+      {visibleGroups.map(([date, items]) => (
         <section key={date}>
           <div className="mb-2.5 flex items-center justify-between gap-2">
-            <h3 className="flex items-center gap-2 min-w-0">
-              <span className="flex-shrink-0 h-[3px] w-7 rounded-full bg-gradient-to-r from-[#1E40AF] to-[#475569]" />
-              <span className="text-[13px] font-black text-[#0F172A] uppercase tracking-wide truncate">{headerFor(date)}</span>
+            <h3 className="text-[13px] font-black text-[#0F172A] uppercase tracking-wide truncate">
+              {headerFor(date)}
             </h3>
-            <span className="shrink-0 rounded-full bg-white border-2 border-[#E2E8F0] px-2.5 py-1 text-[11px] font-extrabold text-[#475569]">
+            <span className="shrink-0 rounded-full bg-white border border-[#E2E8F0] px-2.5 py-1 text-[11px] font-extrabold text-[#475569]">
               🧰 {items.length} {items.length === 1 ? 'atendimento' : 'atendimentos'}
             </span>
           </div>
-          <div className="space-y-3">
+          <div className="space-y-2.5">
             {items.map((entry) => (
               <EntryCard
                 key={entry.id}
@@ -68,6 +85,16 @@ export default function Timeline({ groups, onEdit, onRequestDelete, onConfirmDel
           </div>
         </section>
       ))}
+
+      {visibleCount < total && (
+        <button
+          type="button"
+          onClick={() => setVisibleCount((count) => count + PAGE_SIZE)}
+          className="w-full rounded-2xl border-2 border-[#1E40AF] bg-white py-3 text-sm font-black text-[#1E40AF] active:scale-[0.99] transition"
+        >
+          Mostrar mais atendimentos ({Math.min(visibleCount, total)}/{total})
+        </button>
+      )}
     </div>
   );
 }

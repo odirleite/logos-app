@@ -164,8 +164,8 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-[#0F172A]/70 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-[#E2E8F0] bg-white p-5 shadow-[0_25px_50px_-12px_rgba(15,23,42,0.45)]">
+      <div className="absolute inset-0 bg-[#0F172A]/70" onClick={onClose} />
+      <div className="relative w-full max-w-md max-h-[92vh] overflow-y-auto rounded-3xl border-2 border-[#E2E8F0] bg-white p-5">
         <div className="mb-5 flex items-center justify-between">
           <h2 className="text-xl font-black text-[#0F172A]">
             {isEdit ? '✏️ Editar Atendimento' : '🎉 Novo Registro'}
@@ -183,14 +183,14 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               <button
                 type="button"
                 onClick={() => setStatus('concluido')}
-                className={segBtn(status === 'concluido', 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')}
+                className={segBtn(status === 'concluido', 'border-transparent bg-[#1E40AF] text-white')}
               >
                 ✅ Concluído
               </button>
               <button
                 type="button"
                 onClick={() => setStatus('aguardando_peca')}
-                className={segBtn(status === 'aguardando_peca', 'border-transparent bg-[#0F172A] text-white shadow-[0_6px_16px_rgba(15,23,42,0.35)]')}
+                className={segBtn(status === 'aguardando_peca', 'border-transparent bg-[#0F172A] text-white')}
               >
                 ⏳ Aguardando Peça
               </button>
@@ -198,12 +198,12 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
             <button
               type="button"
               onClick={() => setStatus('aguardando_disponibilidade')}
-              className={`${segBtn(status === 'aguardando_disponibilidade', 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')} w-full`}
+              className={`${segBtn(status === 'aguardando_disponibilidade', 'border-transparent bg-[#475569] text-white')} w-full`}
             >
               🛏️ Ag. Disponibilidade Setor
             </button>
             {status === 'aguardando_disponibilidade' && (
-              <p className="text-[11px] font-semibold text-[#475569] animate-card-in">
+              <p className="text-[11px] font-semibold text-[#475569] ">
                 🛏️ Para equipamentos em leito de isolamento ou setor indisponível — ficam na seção de monitoramento, sem sumir da sua lista.
               </p>
             )}
@@ -213,12 +213,12 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 setStatus('servico_externo');
                 setServiceType('externo');
               }}
-              className={`${segBtn(status === 'servico_externo', 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')} w-full`}
+              className={`${segBtn(status === 'servico_externo', 'border-transparent bg-[#1E40AF] text-white')} w-full`}
             >
               🚑 Serviço Externo
             </button>
             {status === 'servico_externo' && (
-              <p className="text-[11px] font-semibold text-[#475569] animate-card-in">
+              <p className="text-[11px] font-semibold text-[#475569] ">
                 🚑 Equipamento fora para serviço externo — informe a empresa/local abaixo. A OS fica como
                 <b> Serviço Externo</b> (não concluída) até o equipamento voltar.
               </p>
@@ -234,14 +234,14 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 disabled={isExternalServiceStatus}
                 title={isExternalServiceStatus ? 'Status Serviço Externo exige tipo Externo' : undefined}
                 onClick={() => setServiceType('interno')}
-                className={`${segBtn(!isExternal, 'border-transparent bg-[#475569] text-white shadow-[0_6px_16px_rgba(71,85,105,0.4)]')} ${isExternalServiceStatus ? 'opacity-40 cursor-not-allowed' : ''}`}
+                className={`${segBtn(!isExternal, 'border-transparent bg-[#475569] text-white')} ${isExternalServiceStatus ? 'opacity-40 cursor-not-allowed' : ''}`}
               >
                 🏥 Interno
               </button>
               <button
                 type="button"
                 onClick={() => setServiceType('externo')}
-                className={segBtn(isExternal, 'border-transparent bg-[#1E40AF] text-white shadow-[0_6px_16px_rgba(30,64,175,0.35)]')}
+                className={segBtn(isExternal, 'border-transparent bg-[#1E40AF] text-white')}
               >
                 🚑 Externo
               </button>
@@ -250,7 +250,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
 
           {/* Seção exclusiva do serviço externo */}
           {isExternal && (
-            <div className="space-y-1.5 rounded-2xl border-2 border-[#1E40AF]/40 bg-[#1E40AF]/5 p-3 animate-card-in">
+            <div className="space-y-1.5 rounded-2xl border-2 border-[#1E40AF]/40 bg-[#1E40AF]/5 p-3 ">
               <label className="text-[11px] font-extrabold uppercase tracking-wider text-[#1E40AF]" htmlFor="externalPlace">
                 📍 Onde foi o serviço externo? <span className="text-[#1E40AF]">*</span>
               </label>
@@ -341,7 +341,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
           <div className="space-y-1.5">
             <span className={labelCls}>📸 Foto da etiqueta <span className="normal-case text-[#475569]/70">(série/patrimônio)</span></span>
             {photo ? (
-              <div className="relative animate-card-in">
+              <div className="relative ">
                 <img
                   src={photo}
                   alt="Foto da etiqueta do equipamento"
@@ -350,7 +350,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                 <button
                   type="button"
                   onClick={() => setPhoto('')}
-                  className="absolute right-2 top-2 rounded-full bg-[#0F172A] p-2 text-white shadow-[0_4px_10px_rgba(15,23,42,0.4)] active:scale-90 transition"
+                  className="absolute right-2 top-2 rounded-full bg-[#0F172A] p-2 text-white active:scale-90 transition"
                   aria-label="Remover foto"
                 >
                   <X size={16} />
@@ -409,7 +409,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
                     aria-label={`Cor ${c.label}`}
                     title={c.label}
                     style={{ backgroundColor: c.hex }}
-                    className={`flex h-10 w-10 items-center justify-center rounded-full shadow-[0_4px_10px_rgba(15,23,42,0.25)] transition active:scale-90 ${
+                    className={`flex h-10 w-10 items-center justify-center rounded-full transition active:scale-90 ${
                       active ? 'ring-[3px] ring-[#0F172A] ring-offset-2 scale-110' : 'hover:scale-110'
                     }`}
                   >
@@ -446,7 +446,7 @@ export default function EntryForm({ open, onClose, onSave, entry, entries }: Ent
               className={`flex-[2] rounded-2xl py-3 text-sm font-black text-white transition active:scale-[0.98] ${
                 invalid
                   ? 'bg-[#E2E8F0] text-[#475569]/60 cursor-not-allowed'
-                  : 'bg-gradient-to-r from-[#1E40AF] to-[#0F172A] shadow-[0_8px_20px_rgba(30,64,175,0.4)] hover:brightness-125'
+                  : 'bg-[#1E40AF]'
               }`}
             >
               {isEdit ? '💾 Salvar Alterações' : '🚀 Registrar Atendimento'}
